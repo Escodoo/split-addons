@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="split_desjardins_import_view_form" model="ir.ui.view">
+        <field name="name">split.desjardins.import.form</field>
+        <field name="model">split.desjardins.import</field>
+        <field name="arch" type="xml">
+            <form string="Importar extrato Desjardins (PDF)">
+                <group invisible="resultado">
+                    <field name="arquivos" widget="many2many_binary" />
+                </group>
+                <p class="text-muted" invisible="resultado">
+                    Escolha um ou vários PDFs mensais do AccèsD. A conta corrente (PCA), o
+                    investimento (TS 1) e a cota (SHR) vão cada um para o seu diário. Importar
+                    o mesmo mês de novo não duplica as linhas.
+                </p>
+                <field name="resultado" invisible="not resultado" nolabel="1" />
+                <footer>
+                    <button
+                        name="action_importar"
+                        type="object"
+                        string="Importar"
+                        class="btn-primary"
+                        invisible="resultado"
+                    />
+                    <button string="Fechar" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="split_desjardins_import_action" model="ir.actions.act_window">
+        <field name="name">Importar extrato Desjardins (PDF)</field>
+        <field name="res_model">split.desjardins.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="split_menu_desjardins_import"
+        name="Importar extrato Desjardins (PDF)"
+        parent="account.menu_finance_entries"
+        action="split_desjardins_import_action"
+        sequence="90"
+    />
+</odoo>

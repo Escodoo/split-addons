@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="split_account_journal_view_form" model="ir.ui.view">
+        <field name="name">account.journal.form.split</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.view_account_journal_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page
+                    string="Split"
+                    name="split"
+                    invisible="type not in ('bank', 'credit', 'cash')"
+                >
+                    <group>
+                        <field name="split_prefixo" />
+                        <field name="split_observacao" />
+                        <field
+                            name="split_sheet_mapping_id"
+                            options="{'no_create': True}"
+                        />
+                        <field name="split_extrato_decrescente" />
+                        <field name="split_budget_financeiro" />
+                        <field name="split_desjardins_folio" />
+                        <field
+                            name="split_desjardins_secao"
+                            invisible="not split_desjardins_folio"
+                        />
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="split_res_company_view_form" model="ir.ui.view">
+        <field name="name">res.company.form.split</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='currency_id']" position="after">
+                <field name="split_taxas_boc" />
+                <field name="split_endereco_nota" />
+                <field name="split_inscricao_municipal" />
+                <field name="split_telefone_nota" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

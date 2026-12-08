@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Modelos de extrato (CSV) da Split BR. Ficam escolhidos nos diários de
+     cada banco pelo "Configurar Split BR" e pela atualização do módulo. -->
+<odoo>
+    <!-- Banco do Brasil, conta corrente. Arquivo SEM cabeçalho, colunas por
+         número (a primeira é 0):
+         0 agência | 1 conta | 2 - | 3 data balancete | 4 data movimento |
+         5 ag. origem | 6 lote | 7 documento | 8 cód. histórico | 9 histórico |
+         10 valor | 11 D/C | 12 detalhe (Pix: hora, CNPJ/CPF e nome).
+         As linhas "Saldo Anterior" e "S A L D O" (valor zero) são descartadas
+         pelo módulo. -->
+    <record id="split_mapping_bb_cc" model="account.statement.import.sheet.mapping">
+        <field name="name">Banco do Brasil - conta corrente (CSV)</field>
+        <field name="file_encoding">iso-8859-1</field>
+        <field name="delimiter">semicolon</field>
+        <field name="quotechar">"</field>
+        <field name="float_thousands_sep">dot</field>
+        <field name="float_decimal_sep">comma</field>
+        <field name="no_header" eval="True" />
+        <field name="header_lines_skip_count">0</field>
+        <field name="skip_empty_lines" eval="True" />
+        <field name="timestamp_format">%d.%m.%Y</field>
+        <field name="timestamp_column">3</field>
+        <field name="amount_type">absolute_value</field>
+        <field name="amount_column">10</field>
+        <field name="debit_credit_column">11</field>
+        <field name="debit_value">D</field>
+        <field name="credit_value">C</field>
+        <field name="description_column">9,12</field>
+        <field name="reference_column">7</field>
+        <!-- O BB não tem identificador por linha: data + lote + documento +
+             histórico + valor + D/C, para não importar duas vezes. -->
+        <field name="transaction_id_column">3,6,7,8,10,11</field>
+    </record>
+
+    <!-- Banco Inter, conta corrente. 5 linhas de resumo + 1 em branco antes
+         do cabeçalho; valores como -3.993,85. -->
+    <record id="split_mapping_inter_cc" model="account.statement.import.sheet.mapping">
+        <field name="name">Inter - conta corrente (CSV)</field>
+        <field name="file_encoding">utf-8-sig</field>
+        <field name="delimiter">semicolon</field>
+        <field name="quotechar">"</field>
+        <field name="float_thousands_sep">dot</field>
+        <field name="float_decimal_sep">comma</field>
+        <field name="header_lines_skip_count">6</field>
+        <field name="skip_empty_lines" eval="True" />
+        <field name="timestamp_format">%d/%m/%Y</field>
+        <field name="timestamp_column">Data Lançamento</field>
+        <field name="amount_type">simple_value</field>
+        <field name="amount_column">Valor</field>
+        <field name="balance_column">Saldo</field>
+        <field name="description_column">Descrição</field>
+        <!-- Sem identificador no arquivo: data + descrição + valor + saldo. -->
+        <field
+            name="transaction_id_column"
+        >Data Lançamento,Descrição,Valor,Saldo</field>
+    </record>
+
+    <!-- Mercado Pago, conta. Bloco de resumo (2 linhas + 1 em branco) antes do
+         cabeçalho; traz o ID da operação. -->
+    <record
+        id="split_mapping_mercadopago"
+        model="account.statement.import.sheet.mapping"
+    >
+        <field name="name">Mercado Pago - conta (CSV)</field>
+        <field name="file_encoding">utf-8-sig</field>
+        <field name="delimiter">semicolon</field>
+        <field name="quotechar">"</field>
+        <field name="float_thousands_sep">dot</field>
+        <field name="float_decimal_sep">comma</field>
+        <field name="header_lines_skip_count">4</field>
+        <field name="skip_empty_lines" eval="True" />
+        <field name="timestamp_format">%d-%m-%Y</field>
+        <field name="timestamp_column">RELEASE_DATE</field>
+        <field name="amount_type">simple_value</field>
+        <field name="amount_column">TRANSACTION_NET_AMOUNT</field>
+        <field name="balance_column">PARTIAL_BALANCE</field>
+        <field name="description_column">TRANSACTION_TYPE</field>
+        <field name="transaction_id_column">REFERENCE_ID</field>
+    </record>
+</odoo>

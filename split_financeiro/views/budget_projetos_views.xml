@@ -1,0 +1,954 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- ================= Budgets: formulário ================= -->
+    <record id="split_budget_view_form" model="ir.ui.view">
+        <field name="name">account.analytic.account.form.split.budgets</field>
+        <field name="model">account.analytic.account</field>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form string="Budget">
+                <header>
+                    <button
+                        name="action_split_preencher_meses"
+                        type="object"
+                        string="Criar os 12 meses do orçamento"
+                        invisible="split_natureza != 'DEPARTAMENTO' or not split_ano"
+                        help="Acrescenta os meses que faltam no orçamento, com valor zero."
+                    />
+                    <field
+                        name="split_status"
+                        widget="statusbar"
+                        invisible="split_natureza != 'PROJETO'"
+                        options="{'clickable': '1'}"
+                        statusbar_visible="SEM STATUS,NA FILA,ATIVO,ENCERRADO,RECUSADO"
+                    />
+                </header>
+                <sheet>
+                    <widget
+                        name="web_ribbon"
+                        title="Arquivado"
+                        bg_color="text-bg-danger"
+                        invisible="active"
+                    />
+                    <field name="active" invisible="1" />
+                    <field name="split_nome_automatico" invisible="1" />
+                    <div class="oe_title">
+                        <label for="name" string="Nome oficial (budget)" />
+                        <h1>
+                            <field
+                                name="name"
+                                readonly="split_nome_automatico"
+                                force_save="1"
+                                placeholder="Preencha as partes abaixo: o nome é montado sozinho"
+                            />
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field
+                                name="split_natureza"
+                                widget="radio"
+                                options="{'horizontal': true}"
+                                required="1"
+                                readonly="id"
+                            />
+                        </group>
+                    </group>
+
+                    <div
+                        class="alert alert-warning"
+                        role="alert"
+                        invisible="not split_perfil_aviso"
+                        groups="split_financeiro.group_split_budgets_todos,split_financeiro.group_split_budgets_individual"
+                    >
+                        <field name="split_perfil_aviso" readonly="1" nolabel="1" />
+                    </div>
+
+                    <!-- ===== PROJETO ===== -->
+                    <div invisible="split_natureza != 'PROJETO'">
+                        <group string="Nome oficial">
+                            <group>
+                                <field
+                                    name="split_ano"
+                                    required="split_natureza == 'PROJETO' and not split_nome_livre"
+                                />
+                                <field name="split_cliente_aprova" />
+                                <field name="split_cliente_paga" />
+                                <field name="split_sigla" />
+                            </group>
+                            <group>
+                                <field
+                                    name="split_objeto_id"
+                                    options="{'no_create': True, 'no_open': True}"
+                                />
+                                <field name="split_numero_objeto" />
+                                <field
+                                    name="split_nome_livre"
+                                    groups="split_financeiro.group_split_budgets_todos"
+                                />
+                            </group>
+                        </group>
+                        <group string="Projeto">
+                            <group>
+                                <field
+                                    name="split_projeto"
+                                    string="Nome completo do projeto"
+                                />
+                                <field
+                                    name="partner_id"
+                                    string="Cliente"
+                                    domain="[('split_cadastro_financeiro', '=', True), ('split_tipo_contato', '=', 'cliente')]"
+                                    options="{'no_create': True, 'no_quick_create': True}"
+                                />
+                                <field name="split_chances" />
+                                <field name="split_na_projecao" />
+                                <field
+                                    name="split_etapa_id"
+                                    options="{'no_create': True, 'no_open': True}"
+                                />
+                            </group>
+                            <group>
+                                <field name="split_data_inicio" />
+                                <field name="split_data_fim" />
+                                <field
+                                    name="split_planilha"
+                                    string="Link da planilha"
+                                    widget="url"
+                                />
+                            </group>
+                        </group>
+                        <group string="Valor total do projeto">
+                            <group>
+                                <field name="split_moeda" />
+                                <field
+                                    name="split_valor_moeda"
+                                    invisible="not split_moeda"
+                                />
+                                <field
+                                    name="split_valor_reais"
+                                    readonly="split_moeda"
+                                    force_save="1"
+                                />
+                            </group>
+                            <group invisible="not split_moeda">
+                                <field name="split_cambio_taxa" />
+                                <field name="split_cambio_data" />
+                            </group>
+                        </group>
+                        <group string="Receitas (em reais)">
+                            <group>
+                                <field name="split_receita_planejada" />
+                                <field name="split_receita_efetiva" />
+                            </group>
+                            <group>
+                                <field name="split_receita_recebida" />
+                                <field name="split_receita_pendente" />
+                            </group>
+                        </group>
+                        <group string="Perfil e margens">
+                            <group>
+                                <field
+                                    name="split_perfil_id"
+                                    options="{'no_create': True, 'no_open': True}"
+                                />
+                                <field
+                                    name="split_perfil_pct"
+                                    widget="percentage"
+                                    invisible="not split_perfil_id"
+                                />
+                                <field name="split_mc_pct" widget="percentage" />
+                                <field name="split_mp_pct" widget="percentage" />
+                                <field name="split_cp_pct" widget="percentage" />
+                            </group>
+                            <group>
+                                <field name="split_mc_valor" />
+                                <field name="split_mp_valor" />
+                                <field name="split_cp_valor" />
+                            </group>
+                        </group>
+                        <group string="Classificação">
+                            <group>
+                                <field
+                                    name="split_classificacao_id"
+                                    options="{'no_create': True, 'no_open': True}"
+                                />
+                                <field
+                                    name="split_unidade_id"
+                                    options="{'no_create': True, 'no_open': True}"
+                                />
+                            </group>
+                            <group>
+                                <field
+                                    name="split_budget_geral_id"
+                                    string="Budget geral"
+                                    options="{'no_create': True, 'no_open': True}"
+                                />
+                            </group>
+                        </group>
+                    </div>
+
+                    <!-- ===== DEPARTAMENTO ===== -->
+                    <div invisible="split_natureza != 'DEPARTAMENTO'">
+                        <group>
+                            <group>
+                                <field
+                                    name="split_depto_id"
+                                    options="{'no_create': True, 'no_open': True}"
+                                    required="split_natureza == 'DEPARTAMENTO' and not split_nome_livre"
+                                />
+                                <field
+                                    name="split_ano"
+                                    string="Ano"
+                                    required="split_natureza == 'DEPARTAMENTO' and not split_nome_livre"
+                                />
+                                <field
+                                    name="split_unidade_id"
+                                    options="{'no_create': True, 'no_open': True}"
+                                />
+                                <field
+                                    name="split_responsavel_id"
+                                    options="{'no_create': True, 'no_quick_create': True}"
+                                />
+                            </group>
+                            <group>
+                                <field
+                                    name="split_status"
+                                    string="Status (pelo ano)"
+                                    readonly="1"
+                                    force_save="1"
+                                />
+                                <field
+                                    name="split_planilha"
+                                    string="Link da planilha"
+                                    widget="url"
+                                />
+                                <field name="split_orcamento_total" />
+                                <field
+                                    name="split_nome_livre"
+                                    groups="split_financeiro.group_split_budgets_todos"
+                                />
+                            </group>
+                        </group>
+                        <separator string="Orçamento fixo por mês (R$)" />
+                        <field name="split_orcamento_ids" nolabel="1">
+                            <list editable="bottom">
+                                <field
+                                    name="mes"
+                                    widget="date"
+                                    options="{'format': 'MM/yyyy'}"
+                                />
+                                <field name="valor" sum="Total" />
+                                <field name="obs" optional="show" />
+                            </list>
+                        </field>
+                    </div>
+
+                    <notebook>
+                        <page
+                            string="Parcelas"
+                            name="split_parcelas"
+                            invisible="split_natureza != 'PROJETO'"
+                            groups="split_financeiro.group_split_budgets_todos,split_financeiro.group_split_budgets_individual"
+                        >
+                            <div
+                                class="alert alert-danger"
+                                role="alert"
+                                invisible="not split_aviso_parcelas"
+                            >
+                                <field
+                                    name="split_aviso_parcelas"
+                                    readonly="1"
+                                    nolabel="1"
+                                />
+                            </div>
+                            <group>
+                                <group>
+                                    <field name="split_qtd_parcelas" />
+                                    <field name="split_falta_distribuir" />
+                                </group>
+                                <group>
+                                    <button
+                                        name="action_split_criar_parcelas"
+                                        type="object"
+                                        class="btn-secondary"
+                                        string="Criar as parcelas que faltam"
+                                        help="Cria as linhas numeradas até a quantidade de parcelas (e de extras)."
+                                    />
+                                </group>
+                            </group>
+                            <field name="split_parcela_ids" nolabel="1">
+                                <list
+                                    editable="bottom"
+                                    decoration-danger="atrasada"
+                                    decoration-muted="situacao == 'recebida'"
+                                >
+                                    <field name="numero" column_invisible="1" />
+                                    <field name="rotulo" />
+                                    <field name="data_prevista" />
+                                    <field name="moeda" column_invisible="1" />
+                                    <field
+                                        name="valor_moeda"
+                                        column_invisible="not parent.split_moeda"
+                                        sum="Total"
+                                    />
+                                    <field
+                                        name="valor_previsto_reais"
+                                        readonly="moeda"
+                                        force_save="1"
+                                        sum="Total"
+                                    />
+                                    <field
+                                        name="caixa_id"
+                                        options="{'no_create': True, 'no_open': True}"
+                                    />
+                                    <field
+                                        name="classificacao_id"
+                                        optional="hide"
+                                        options="{'no_create': True, 'no_open': True}"
+                                    />
+                                    <field name="situacao" />
+                                    <field
+                                        name="valor_recebido_moeda"
+                                        column_invisible="not parent.split_moeda"
+                                        optional="show"
+                                    />
+                                    <field name="valor_recebido_reais" sum="Total" />
+                                    <field name="data_recebimento" />
+                                    <field name="valor_pendente_reais" sum="Total" />
+                                    <field name="atrasada" optional="show" />
+                                    <field name="mes_projecao" optional="hide" />
+                                    <field name="invoice" optional="hide" />
+                                </list>
+                            </field>
+                            <separator string="Parcelas extras" />
+                            <group>
+                                <group>
+                                    <field name="split_tem_extras" />
+                                    <field
+                                        name="split_qtd_extras"
+                                        invisible="not split_tem_extras"
+                                    />
+                                </group>
+                                <group invisible="not split_tem_extras">
+                                    <field
+                                        name="split_extras_valor_moeda"
+                                        invisible="not split_moeda"
+                                    />
+                                    <field
+                                        name="split_extras_valor_reais"
+                                        readonly="split_moeda"
+                                        force_save="1"
+                                    />
+                                    <field name="split_extras_falta" />
+                                </group>
+                            </group>
+                            <field
+                                name="split_extra_ids"
+                                nolabel="1"
+                                invisible="not split_tem_extras"
+                            >
+                                <list
+                                    editable="bottom"
+                                    decoration-danger="atrasada"
+                                    decoration-muted="situacao == 'recebida'"
+                                >
+                                    <field name="numero" column_invisible="1" />
+                                    <field name="extra" column_invisible="1" />
+                                    <field name="rotulo" />
+                                    <field name="motivo" />
+                                    <field name="data_prevista" />
+                                    <field name="moeda" column_invisible="1" />
+                                    <field
+                                        name="valor_moeda"
+                                        column_invisible="not parent.split_moeda"
+                                        sum="Total"
+                                    />
+                                    <field
+                                        name="valor_previsto_reais"
+                                        readonly="moeda"
+                                        force_save="1"
+                                        sum="Total"
+                                    />
+                                    <field
+                                        name="caixa_id"
+                                        options="{'no_create': True, 'no_open': True}"
+                                    />
+                                    <field name="situacao" />
+                                    <field
+                                        name="valor_recebido_moeda"
+                                        column_invisible="not parent.split_moeda"
+                                        optional="show"
+                                    />
+                                    <field name="valor_recebido_reais" sum="Total" />
+                                    <field name="data_recebimento" />
+                                    <field name="valor_pendente_reais" sum="Total" />
+                                    <field name="atrasada" optional="show" />
+                                    <field name="invoice" optional="hide" />
+                                </list>
+                            </field>
+                        </page>
+                        <page
+                            string="Site e acessos"
+                            name="split_site"
+                            groups="split_financeiro.group_split_budgets_todos"
+                        >
+                            <group>
+                                <group>
+                                    <field name="split_fora_site" />
+                                    <field name="split_situacao" readonly="1" />
+                                    <field name="split_tipo" readonly="1" />
+                                    <field name="split_unid_negocio" readonly="1" />
+                                    <field name="split_budget_geral" readonly="1" />
+                                    <field name="split_empresa" readonly="1" />
+                                    <field
+                                        name="split_cliente_planilha"
+                                        invisible="split_natureza != 'PROJETO'"
+                                    />
+                                    <field
+                                        name="split_responsavel_planilha"
+                                        invisible="split_natureza != 'DEPARTAMENTO'"
+                                    />
+                                </group>
+                                <group>
+                                    <field
+                                        name="split_emails_acesso"
+                                        string="E-mails com acesso no site"
+                                        placeholder="email1@splitstudio.tv, email2@splitstudio.tv"
+                                    />
+                                </group>
+                            </group>
+                            <separator
+                                string="Quem vê este budget no Odoo (além do financeiro)"
+                            />
+                            <field name="split_acesso_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field
+                                        name="pessoa_id"
+                                        options="{'no_create': True}"
+                                    />
+                                    <field name="editar" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= Budgets: lista e busca ================= -->
+    <record id="split_budget_view_list" model="ir.ui.view">
+        <field name="name">account.analytic.account.list.split.budgets</field>
+        <field name="model">account.analytic.account</field>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Projetos e departamentos" import="0">
+                <field name="name" string="Budget" />
+                <field name="split_natureza" />
+                <field
+                    name="split_status"
+                    widget="badge"
+                    decoration-success="split_status == 'ATIVO'"
+                    decoration-info="split_status == 'NA FILA'"
+                    decoration-muted="split_status in ('ENCERRADO', 'SEM STATUS')"
+                    decoration-danger="split_status == 'RECUSADO'"
+                />
+                <field name="split_chances" optional="show" />
+                <field name="split_etapa_id" optional="show" />
+                <field
+                    name="split_parcelas_atrasadas"
+                    string="Atrasadas"
+                    optional="show"
+                    decoration-danger="split_parcelas_atrasadas > 0"
+                />
+                <field name="split_receita_planejada" optional="hide" sum="Total" />
+                <field name="split_receita_efetiva" optional="hide" sum="Total" />
+                <field name="split_projeto" string="Nome completo" optional="hide" />
+                <field name="partner_id" string="Cliente" optional="show" />
+                <field name="split_depto_id" optional="hide" />
+                <field name="split_responsavel_id" optional="hide" />
+                <field name="split_classificacao_id" optional="show" />
+                <field name="split_unidade_id" optional="show" />
+                <field
+                    name="split_budget_geral"
+                    string="Budget geral"
+                    optional="hide"
+                />
+                <field name="split_data_inicio" optional="hide" />
+                <field name="split_data_fim" optional="hide" />
+                <field name="split_moeda" optional="hide" />
+                <field name="split_valor_moeda" optional="hide" />
+                <field name="split_valor_reais" optional="show" sum="Total" />
+                <field name="split_cp_valor" optional="hide" sum="Total" />
+                <field name="split_orcamento_total" optional="hide" sum="Total" />
+                <field
+                    name="split_nome_livre"
+                    optional="hide"
+                    groups="split_financeiro.group_split_budgets_todos"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record id="split_budget_view_search" model="ir.ui.view">
+        <field name="name">account.analytic.account.search.split.budgets</field>
+        <field name="model">account.analytic.account</field>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Budget" />
+                <field name="split_projeto" string="Nome completo" />
+                <field name="partner_id" string="Cliente" />
+                <field name="split_sigla" />
+                <filter
+                    name="projetos"
+                    string="Projetos"
+                    domain="[('split_natureza', '=', 'PROJETO')]"
+                />
+                <filter
+                    name="departamentos"
+                    string="Departamentos"
+                    domain="[('split_natureza', '=', 'DEPARTAMENTO')]"
+                />
+                <separator />
+                <filter
+                    name="ativos"
+                    string="Ativos"
+                    domain="[('split_status', '=', 'ATIVO')]"
+                />
+                <filter
+                    name="na_fila"
+                    string="Na fila"
+                    domain="[('split_status', '=', 'NA FILA')]"
+                />
+                <filter
+                    name="encerrados"
+                    string="Encerrados"
+                    domain="[('split_status', '=', 'ENCERRADO')]"
+                />
+                <separator />
+                <filter
+                    name="projecao"
+                    string="Entram na projeção (99% e 100%)"
+                    domain="[('split_na_projecao', '=', True)]"
+                />
+                <filter
+                    name="fora_padrao"
+                    string="Nome fora do padrão"
+                    domain="[('split_nome_livre', '=', True)]"
+                    groups="split_financeiro.group_split_budgets_todos"
+                />
+                <separator />
+                <filter
+                    name="arquivados"
+                    string="Arquivados"
+                    domain="[('active', '=', False)]"
+                />
+                <group expand="0" string="Agrupar por">
+                    <filter
+                        name="g_natureza"
+                        string="Natureza"
+                        context="{'group_by': 'split_natureza'}"
+                    />
+                    <filter
+                        name="g_status"
+                        string="Status"
+                        context="{'group_by': 'split_status'}"
+                    />
+                    <filter
+                        name="g_ano"
+                        string="Ano"
+                        context="{'group_by': 'split_ano'}"
+                    />
+                    <filter
+                        name="g_unidade"
+                        string="Unidade de negócio"
+                        context="{'group_by': 'split_unidade_id'}"
+                    />
+                    <filter
+                        name="g_classificacao"
+                        string="Classificação"
+                        context="{'group_by': 'split_classificacao_id'}"
+                    />
+                    <filter
+                        name="g_cliente"
+                        string="Cliente"
+                        context="{'group_by': 'partner_id'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="split_budget_action" model="ir.actions.act_window">
+        <field name="name">Projetos e departamentos</field>
+        <field name="res_model">account.analytic.account</field>
+        <field name="view_mode">list,form</field>
+        <field
+            name="domain"
+        >[('split_natureza', 'in', ('PROJETO', 'DEPARTAMENTO'))]</field>
+        <field name="context">{'search_default_ativos': 1}</field>
+        <field name="search_view_id" ref="split_budget_view_search" />
+        <field
+            name="view_ids"
+            eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('split_budget_view_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('split_budget_view_form')})]"
+        />
+        <field name="help" type="html">
+            <p
+                class="o_view_nocontent_smiling_face"
+            >Nenhum projeto ou departamento aqui</p>
+            <p
+            >Você só vê os budgets liberados para você. Peça ao financeiro, se faltar algum.</p>
+        </field>
+    </record>
+
+    <!-- ================= Listas ================= -->
+    <record id="split_budget_opcao_view_list" model="ir.ui.view">
+        <field name="name">split.budget.opcao.list</field>
+        <field name="model">split.budget.opcao</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" string="Listas">
+                <field name="sequence" widget="handle" />
+                <field name="tipo" />
+                <field name="name" />
+                <field
+                    name="pct_custo"
+                    widget="percentage"
+                    invisible="tipo != 'perfil'"
+                />
+                <field name="active" widget="boolean_toggle" />
+            </list>
+        </field>
+    </record>
+    <record id="split_budget_opcao_view_search" model="ir.ui.view">
+        <field name="name">split.budget.opcao.search</field>
+        <field name="model">split.budget.opcao</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <filter
+                    name="inativas"
+                    string="Inativas"
+                    domain="[('active', '=', False)]"
+                />
+                <group expand="1" string="Agrupar por">
+                    <filter
+                        name="g_tipo"
+                        string="Lista"
+                        context="{'group_by': 'tipo'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="split_budget_opcao_action" model="ir.actions.act_window">
+        <field name="name">Listas</field>
+        <field name="res_model">split.budget.opcao</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_g_tipo': 1}</field>
+    </record>
+
+    <!-- ================= Acessos ================= -->
+    <record id="split_budget_pessoa_view_list" model="ir.ui.view">
+        <field name="name">split.budget.pessoa.list</field>
+        <field name="model">split.budget.pessoa</field>
+        <field name="arch" type="xml">
+            <list string="Acessos aos projetos e departamentos">
+                <field name="name" />
+                <field name="login" />
+                <field name="projetos" />
+                <field name="departamentos" />
+                <field name="criar_projetos" />
+                <field name="criar_departamentos" />
+            </list>
+        </field>
+    </record>
+    <record id="split_budget_pessoa_view_form" model="ir.ui.view">
+        <field name="name">split.budget.pessoa.form</field>
+        <field name="model">split.budget.pessoa</field>
+        <field name="arch" type="xml">
+            <form string="Acesso">
+                <sheet>
+                    <div class="alert alert-info" role="alert" invisible="not aviso">
+                        <field name="aviso" readonly="1" nolabel="1" />
+                    </div>
+                    <group>
+                        <group>
+                            <field
+                                name="user_id"
+                                options="{'no_create': True, 'no_open': True}"
+                                readonly="id"
+                            />
+                            <field name="login" />
+                        </group>
+                        <group>
+                            <field name="criar_projetos" />
+                            <field name="criar_departamentos" />
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="projetos" widget="radio" />
+                        </group>
+                        <group>
+                            <field name="departamentos" widget="radio" />
+                        </group>
+                    </group>
+                    <separator string="Liberados um a um" />
+                    <p class="text-muted">
+                        Acrescente aqui cada projeto ou departamento que a pessoa pode ver.
+                        Marque "Pode editar" para ela também alterar. Quem cria um projeto
+                        ganha a edição dele sozinho.
+                    </p>
+                    <field name="linha_ids" nolabel="1">
+                        <list editable="bottom">
+                            <field name="budget_id" options="{'no_create': True}" />
+                            <field name="natureza" />
+                            <field name="editar" />
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="split_budget_pessoa_action" model="ir.actions.act_window">
+        <field name="name">Acessos</field>
+        <field name="res_model">split.budget.pessoa</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p
+                class="o_view_nocontent_smiling_face"
+            >Ninguém além do financeiro tem acesso</p>
+            <p
+            >Crie uma linha para cada pessoa (ela precisa ser usuária do Odoo) e escolha o que ela vê,
+               o que edita e se pode criar projetos ou departamentos.</p>
+        </field>
+    </record>
+
+    <!-- ================= Importar ================= -->
+    <record id="split_budget_importar_view_form" model="ir.ui.view">
+        <field name="name">split.budget.importar.form</field>
+        <field name="model">split.budget.importar</field>
+        <field name="arch" type="xml">
+            <form string="Importar a planilha RECEITAS">
+                <div invisible="feito">
+                    <p>Lê as abas <b>[GERADOR] NOMES DE PROJETOS OFICIAIS</b>, <b
+                    >CADASTRO DE FATURAMENTO</b>,
+                       <b>DEPARTAMENTOS</b> e <b
+                    >VERBA_DPTOS</b> e preenche os budgets que já existem, comparando pelo nome.
+                       Nenhum budget é renomeado. No fim aparece a conferência do que não casou.</p>
+                    <group>
+                        <field name="arquivo" filename="nome_arquivo" />
+                        <field name="nome_arquivo" invisible="1" />
+                        <field name="modo" widget="radio" />
+                        <field name="parcelas" invisible="modo != 'tudo'" />
+                        <field name="orcamentos" invisible="modo != 'tudo'" />
+                        <field name="criar_faltantes" invisible="modo != 'tudo'" />
+                    </group>
+                </div>
+                <field name="resultado" invisible="not feito" nolabel="1" />
+                <footer>
+                    <button
+                        name="action_importar"
+                        type="object"
+                        string="Importar"
+                        class="btn-primary"
+                        invisible="feito"
+                    />
+                    <button string="Fechar" special="cancel" class="btn-secondary" />
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="split_budget_importar_action" model="ir.actions.act_window">
+        <field name="name">Importar planilha RECEITAS</field>
+        <field name="res_model">split.budget.importar</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ================= De-para ================= -->
+    <record id="split_budget_depara_cliente_view_list" model="ir.ui.view">
+        <field name="name">split.budget.depara.cliente.list</field>
+        <field name="model">split.budget.depara</field>
+        <field name="priority">10</field>
+        <field name="arch" type="xml">
+            <list
+                editable="bottom"
+                create="0"
+                string="De-para de clientes"
+                decoration-warning="not partner_id"
+                decoration-muted="automatico"
+            >
+                <field name="texto" />
+                <field name="qtd" string="Projetos" />
+                <field
+                    name="partner_id"
+                    string="Cadastro (tipo Cliente)"
+                    domain="[('split_cadastro_financeiro', '=', True), ('split_tipo_contato', '=', 'cliente')]"
+                    options="{'no_create': True, 'no_quick_create': True}"
+                />
+                <field name="automatico" />
+                <field name="tipo" column_invisible="1" />
+            </list>
+        </field>
+    </record>
+    <record id="split_budget_depara_resp_view_list" model="ir.ui.view">
+        <field name="name">split.budget.depara.responsavel.list</field>
+        <field name="model">split.budget.depara</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <list
+                editable="bottom"
+                create="0"
+                string="De-para de responsáveis"
+                decoration-warning="not partner_id"
+                decoration-muted="automatico"
+            >
+                <field name="texto" />
+                <field name="qtd" string="Departamentos" />
+                <field
+                    name="partner_id"
+                    string="Cadastro (colaborador ou sócio)"
+                    domain="[('split_cadastro_financeiro', '=', True), ('split_tipo_contato', 'in', ('colaborador', 'socio'))]"
+                    options="{'no_create': True, 'no_quick_create': True}"
+                />
+                <field name="automatico" />
+                <field name="tipo" column_invisible="1" />
+            </list>
+        </field>
+    </record>
+    <record id="split_budget_depara_view_search" model="ir.ui.view">
+        <field name="name">split.budget.depara.search</field>
+        <field name="model">split.budget.depara</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="texto" />
+                <field name="partner_id" />
+                <filter
+                    name="sem_cadastro"
+                    string="Sem cadastro"
+                    domain="[('partner_id', '=', False)]"
+                />
+                <filter
+                    name="automaticos"
+                    string="Achados pelo Odoo"
+                    domain="[('automatico', '=', True)]"
+                />
+            </search>
+        </field>
+    </record>
+    <record id="split_budget_depara_cliente_action" model="ir.actions.act_window">
+        <field name="name">De-para de clientes</field>
+        <field name="res_model">split.budget.depara</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('tipo', '=', 'cliente')]</field>
+        <field
+            name="context"
+        >{'default_tipo': 'cliente', 'search_default_sem_cadastro': 1}</field>
+        <field name="search_view_id" ref="split_budget_depara_view_search" />
+        <field
+            name="view_ids"
+            eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('split_budget_depara_cliente_view_list')})]"
+        />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nada para escolher</p>
+            <p>A lista é montada pela importação da planilha RECEITAS.</p>
+        </field>
+    </record>
+    <record id="split_budget_depara_resp_action" model="ir.actions.act_window">
+        <field name="name">De-para de responsáveis</field>
+        <field name="res_model">split.budget.depara</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('tipo', '=', 'responsavel')]</field>
+        <field
+            name="context"
+        >{'default_tipo': 'responsavel', 'search_default_sem_cadastro': 1}</field>
+        <field name="search_view_id" ref="split_budget_depara_view_search" />
+        <field
+            name="view_ids"
+            eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('split_budget_depara_resp_view_list')})]"
+        />
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nada para escolher</p>
+            <p>A lista é montada pela importação da planilha RECEITAS.</p>
+        </field>
+    </record>
+
+    <record id="split_budget_deptos_proximo_ano_action" model="ir.actions.server">
+        <field name="name">Criar departamentos do próximo ano</field>
+        <field name="model_id" ref="analytic.model_account_analytic_account" />
+        <field name="state">code</field>
+        <field name="code">action = model._split_criar_deptos_proximo_ano()</field>
+    </record>
+
+    <!-- ================= Menus ================= -->
+    <menuitem
+        id="split_budget_menu_raiz"
+        name="Projetos e Departamentos"
+        sequence="45"
+        web_icon="analytic,static/description/icon.png"
+        groups="split_financeiro.group_split_budgets_todos,split_financeiro.group_split_budgets_individual"
+    />
+    <menuitem
+        id="split_budget_menu_budgets"
+        name="Projetos e departamentos"
+        parent="split_budget_menu_raiz"
+        action="split_budget_action"
+        sequence="10"
+    />
+    <menuitem
+        id="split_budget_menu_config"
+        name="Configuração"
+        parent="split_budget_menu_raiz"
+        sequence="90"
+        groups="split_financeiro.group_split_budgets_todos"
+    />
+    <menuitem
+        id="split_budget_menu_acessos"
+        name="Acessos"
+        parent="split_budget_menu_config"
+        action="split_budget_pessoa_action"
+        sequence="10"
+    />
+    <menuitem
+        id="split_budget_menu_listas"
+        name="Listas"
+        parent="split_budget_menu_config"
+        action="split_budget_opcao_action"
+        sequence="20"
+    />
+    <menuitem
+        id="split_budget_menu_importar"
+        name="Importar planilha RECEITAS"
+        parent="split_budget_menu_config"
+        action="split_budget_importar_action"
+        sequence="30"
+    />
+    <menuitem
+        id="split_budget_menu_depara_cli"
+        name="De-para de clientes"
+        parent="split_budget_menu_config"
+        action="split_budget_depara_cliente_action"
+        sequence="32"
+    />
+    <menuitem
+        id="split_budget_menu_depara_resp"
+        name="De-para de responsáveis"
+        parent="split_budget_menu_config"
+        action="split_budget_depara_resp_action"
+        sequence="34"
+    />
+    <menuitem
+        id="split_budget_menu_deptos"
+        name="Criar departamentos do próximo ano"
+        parent="split_budget_menu_config"
+        action="split_budget_deptos_proximo_ano_action"
+        sequence="40"
+    />
+</odoo>

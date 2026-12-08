@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="cron_split_ptax" model="ir.cron">
+        <field name="name">Split: atualizar PTAX (BACEN)</field>
+        <field name="model_id" ref="model_split_cambio_bacen" />
+        <field name="state">code</field>
+        <field name="code">model._cron_atualizar()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="active" eval="True" />
+    </record>
+
+    <record id="cron_split_boc" model="ir.cron">
+        <field name="name">Split: atualizar câmbio Bank of Canada</field>
+        <field name="model_id" ref="model_split_cambio_boc" />
+        <field name="state">code</field>
+        <field name="code">model._cron_atualizar()</field>
+        <field name="interval_number">3</field>
+        <field name="interval_type">hours</field>
+        <field name="active" eval="True" />
+    </record>
+
+    <!-- Todo dia às 00h00 (horário de Brasília = 03h00 UTC). Só consulta quando
+         há CNPJs ainda não atualizados no mês, então na prática trabalha no dia 1º
+         (ou assim que o Odoo ligar, se o computador estava desligado). -->
+    <record id="cron_split_receita" model="ir.cron">
+        <field name="name">Split: atualizar dados da Receita (BrasilAPI)</field>
+        <field name="model_id" ref="base.model_res_partner" />
+        <field name="state">code</field>
+        <field name="code">model._cron_atualizar_receita()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field
+            name="nextcall"
+            eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 03:00:00')"
+        />
+        <field name="active" eval="True" />
+    </record>
+
+    <!-- Confere a cada minuto e publica no BigQuery só as tabelas que mudaram.
+         Só trabalha se "Publicar automaticamente" estiver marcado na Integração. -->
+    <record id="cron_split_bigquery" model="ir.cron">
+        <field name="name">Split: publicar tabelas do site no BigQuery</field>
+        <field name="model_id" ref="model_split_bigquery_config" />
+        <field name="state">code</field>
+        <field name="code">model._cron_publicar()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True" />
+    </record>
+
+    <!-- Lê as despesas do site e devolve a situação das contas. Só trabalha
+         se "Sincronizar despesas do site" estiver marcado na integração. -->
+    <record id="cron_split_sincronizar_site" model="ir.cron">
+        <field name="name">Split: sincronizar despesas do site</field>
+        <field name="model_id" ref="model_split_bigquery_config" />
+        <field name="state">code</field>
+        <field name="code">model._cron_sincronizar_site()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True" />
+    </record>
+</odoo>

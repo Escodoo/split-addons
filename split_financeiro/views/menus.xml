@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <menuitem
+        id="split_menu_raiz"
+        name="Split"
+        parent="account.menu_finance_configuration"
+        sequence="90"
+    />
+    <menuitem
+        id="split_menu_cadastros"
+        name="Cadastros financeiros"
+        parent="split_menu_raiz"
+        action="split_cadastros_action"
+        sequence="10"
+    />
+    <menuitem
+        id="split_menu_justificativas"
+        name="Justificativas"
+        parent="split_menu_raiz"
+        action="split_justificativa_action"
+        sequence="20"
+    />
+    <menuitem
+        id="split_menu_cambio"
+        name="Câmbio PTAX (BACEN)"
+        parent="split_menu_raiz"
+        action="split_cambio_bacen_action"
+        sequence="30"
+    />
+    <menuitem
+        id="split_menu_cambio_boc"
+        name="Câmbio Bank of Canada"
+        parent="split_menu_raiz"
+        action="split_cambio_boc_action"
+        sequence="40"
+    />
+
+    <!-- Tabelas que só existem para o site -->
+    <menuitem
+        id="split_menu_site"
+        name="Site SplitCoin"
+        parent="account.menu_finance_configuration"
+        sequence="91"
+    />
+    <menuitem
+        id="split_menu_funcoes"
+        name="Serviços"
+        parent="split_menu_raiz"
+        action="split_funcao_tributacao_action"
+        sequence="22"
+    />
+    <menuitem
+        id="split_menu_despesas_site"
+        name="Despesas do site"
+        parent="account.menu_finance_payables"
+        action="split_despesa_site_action"
+        sequence="5"
+    />
+    <menuitem
+        id="split_menu_bigquery"
+        name="Integração com o site"
+        parent="split_menu_site"
+        action="split_bigquery_config_action"
+        sequence="90"
+        groups="base.group_system"
+    />
+</odoo>

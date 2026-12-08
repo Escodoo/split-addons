@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="split_justificativa_view_list" model="ir.ui.view">
+        <field name="name">split.justificativa.list</field>
+        <field name="model">split.justificativa</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name" />
+                <field name="split_budget_geral" />
+                <field name="split_natureza" />
+                <field name="active" widget="boolean_toggle" />
+            </list>
+        </field>
+    </record>
+
+    <record id="split_justificativa_view_search" model="ir.ui.view">
+        <field name="name">split.justificativa.search</field>
+        <field name="model">split.justificativa</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="split_budget_geral" />
+                <field name="split_natureza" />
+                <filter
+                    name="inativas"
+                    string="Arquivadas"
+                    domain="[('active', '=', False)]"
+                />
+                <filter
+                    name="sem_natureza"
+                    string="Sem natureza"
+                    domain="[('split_natureza', '=', False)]"
+                />
+                <group expand="0" string="Agrupar por">
+                    <filter
+                        name="por_natureza"
+                        string="Natureza"
+                        context="{'group_by': 'split_natureza'}"
+                    />
+                    <filter
+                        name="por_budget_geral"
+                        string="Budget geral"
+                        context="{'group_by': 'split_budget_geral'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="split_justificativa_action" model="ir.actions.act_window">
+        <field name="name">Justificativas</field>
+        <field name="res_model">split.justificativa</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

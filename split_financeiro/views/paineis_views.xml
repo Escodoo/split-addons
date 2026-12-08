@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Painéis do site -->
+    <record id="split_painel_view_list" model="ir.ui.view">
+        <field name="name">split.painel.list</field>
+        <field name="model">split.painel</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-muted="not active">
+                <field name="sequence" widget="handle" />
+                <field name="name" />
+                <field name="tipo_busca" />
+                <field name="palavras" />
+                <field name="cor" />
+                <field name="active" widget="boolean_toggle" />
+            </list>
+        </field>
+    </record>
+
+    <record id="split_painel_view_search" model="ir.ui.view">
+        <field name="name">split.painel.search</field>
+        <field name="model">split.painel</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="palavras" />
+                <filter
+                    name="por_justificativa"
+                    string="Busca por Justificativas"
+                    domain="[('tipo_busca', '=', 'justificativa')]"
+                />
+                <filter
+                    name="por_tipo_conta"
+                    string="Busca por tipo de Conta Bancária"
+                    domain="[('tipo_busca', '=', 'tipo_conta')]"
+                />
+                <filter
+                    name="por_budget"
+                    string="Busca por Budget"
+                    domain="[('tipo_busca', '=', 'budget')]"
+                />
+                <filter
+                    name="por_budget_geral"
+                    string="Busca por Budget geral"
+                    domain="[('tipo_busca', '=', 'budget_geral')]"
+                />
+                <filter
+                    name="por_cliente"
+                    string="Busca por Cliente"
+                    domain="[('tipo_busca', '=', 'cliente')]"
+                />
+                <separator />
+                <filter
+                    name="arquivados"
+                    string="Arquivados"
+                    domain="[('active', '=', False)]"
+                />
+            </search>
+        </field>
+    </record>
+
+    <record id="split_painel_action" model="ir.actions.act_window">
+        <field name="name">Painéis do site</field>
+        <field name="res_model">split.painel</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Crie o primeiro painel</p>
+            <p
+            >Cada painel soma o que foi pago pela condição escolhida: justificativa ou tipo da conta bancária
+               que contém as palavras.
+               O site mostra todos os painéis ativos, nesta ordem (arraste para mudar).</p>
+        </field>
+    </record>
+
+    <!-- Quem vê os painéis -->
+    <record id="split_painel_acesso_view_list" model="ir.ui.view">
+        <field name="name">split.painel.acesso.list</field>
+        <field name="model">split.painel.acesso</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="email" />
+                <field name="paineis" widget="boolean_toggle" />
+                <field name="chat" widget="boolean_toggle" />
+                <field name="obs" />
+            </list>
+        </field>
+    </record>
+
+    <record id="split_painel_acesso_action" model="ir.actions.act_window">
+        <field name="name">E-mails com acesso aos painéis</field>
+        <field name="res_model">split.painel.acesso</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Libere o primeiro e-mail</p>
+            <p
+            >Quem está aqui entra no site e vê a tela Painéis, mesmo sem acesso a nenhum controle.</p>
+        </field>
+    </record>
+
+    <!-- Quem vê os dados restritos (cargo e salário) -->
+    <record id="split_restrito_acesso_view_list" model="ir.ui.view">
+        <field name="name">split.restrito.acesso.list</field>
+        <field name="model">split.restrito.acesso</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="email" />
+                <field name="obs" />
+            </list>
+        </field>
+    </record>
+
+    <record id="split_restrito_acesso_action" model="ir.actions.act_window">
+        <field name="name">E-mails com acesso aos dados restritos</field>
+        <field name="res_model">split.restrito.acesso</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Libere o primeiro e-mail</p>
+            <p
+            >Quem está aqui vê, no site, a janela DADOS RESTRITOS (cargo e salário atual)
+               de qualquer colaborador. O salário no RASTREIO segue outra regra: aparece
+               para quem tem acesso ao departamento, só quando ele é projeto principal
+               da pessoa no rateio do RH.</p>
+        </field>
+    </record>
+
+    <!-- Financeiro › Acessos do site: tudo o que decide quem vê o quê no site -->
+    <menuitem
+        id="split_menu_paineis_raiz"
+        name="Acessos do site"
+        parent="account.menu_finance"
+        sequence="85"
+        groups="split_financeiro.group_split_paineis"
+    />
+    <menuitem
+        id="split_menu_emails_site"
+        name="E-mails com acesso ao site SplitCoin"
+        parent="split_menu_paineis_raiz"
+        action="split_email_site_action"
+        sequence="10"
+    />
+    <menuitem
+        id="split_menu_rastreio"
+        name="Rastreio - equipe fixa"
+        parent="split_menu_paineis_raiz"
+        action="split_rastreio_action"
+        sequence="20"
+    />
+    <menuitem
+        id="split_menu_restrito_acesso"
+        name="E-mails com acesso aos dados restritos"
+        parent="split_menu_paineis_raiz"
+        action="split_restrito_acesso_action"
+        sequence="30"
+    />
+    <menuitem
+        id="split_menu_paineis_acesso"
+        name="E-mails com acesso aos painéis"
+        parent="split_menu_paineis_raiz"
+        action="split_painel_acesso_action"
+        sequence="40"
+    />
+    <menuitem
+        id="split_menu_paineis"
+        name="Painéis"
+        parent="split_menu_paineis_raiz"
+        action="split_painel_action"
+        sequence="50"
+    />
+</odoo>

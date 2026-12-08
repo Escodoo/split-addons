@@ -1,0 +1,400 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Recibo (Split): mesmo visual da Invoice (Split), em português -->
+    <record id="split_report_recibo" model="ir.actions.report">
+        <field name="name">Recibo - Split</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">split_financeiro.report_recibo_split</field>
+        <field name="report_file">split_financeiro.report_recibo_split</field>
+        <field name="print_report_name">object.split_nome_arquivo_recibo()</field>
+        <field name="binding_model_id" ref="account.model_account_move" />
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="split_paperformat_invoice" />
+        <!-- 37.1.5: modelo usado em Enviar, Imprimir e Pré-visualizar -->
+        <field name="is_invoice_report" eval="True" />
+    </record>
+
+    <!-- Diário: qual documento da Split ele emite -->
+    <record id="split_account_journal_view_form_documento" model="ir.ui.view">
+        <field name="name">account.journal.form.split.documento</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.view_account_journal_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='type']" position="after">
+                <field name="split_documento" invisible="type != 'sale'" />
+                <field
+                    name="split_ultimos_numeros"
+                    invisible="split_documento not in ('invoice', 'recibo')"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Cliente: divisão entre NF e recibo -->
+    <record id="split_res_partner_view_form_docs" model="ir.ui.view">
+        <field name="name">res.partner.form.split.docs</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="split_financeiro.split_res_partner_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='split_razao_social']" position="after">
+                <field name="split_docs_receita" />
+                <field name="split_pct_nf" invisible="split_docs_receita != 'outra'" />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Documento: parcela em cada linha e botão do recibo -->
+    <record id="split_move_view_form_documentos" model="ir.ui.view">
+        <field name="name">account.move.form.split.documentos</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="split_financeiro.split_move_view_form_fatura" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//button[@name='%(split_financeiro.split_report_invoice)d']"
+                position="attributes"
+            >
+                <attribute
+                    name="invisible"
+                >move_type not in ('out_invoice', 'out_refund') or split_documento in ('recibo', 'nfse')</attribute>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <field name="split_documento" invisible="1" />
+                <button
+                    name="%(split_financeiro.split_report_recibo)d"
+                    type="action"
+                    string="Recibo (Split)"
+                    class="btn-primary"
+                    invisible="split_documento != 'recibo'"
+                />
+            </xpath>
+            <!-- Parcela do projeto: primeira coluna da linha (preenche parcela, budget, valor e descrição) -->
+            <xpath
+                expr="//field[@name='invoice_line_ids']/list/field[@name='product_id']"
+                position="before"
+            >
+                <field
+                    name="split_parcela_id"
+                    optional="show"
+                    column_invisible="parent.move_type not in ('out_invoice', 'out_refund')"
+                    domain="[('situacao', '!=', 'recebida'), ('budget_ativo', '=', True)]"
+                    options="{'no_create': True, 'no_open': True}"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Parcelas do projeto: quanto já tem de invoice, NF e recibo -->
+    <record id="split_budget_form_parcelas_documentos" model="ir.ui.view">
+        <field
+            name="name"
+        >account.analytic.account.form.split.parcelas.documentos</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="split_financeiro.split_budget_view_form" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//field[@name='split_parcela_ids']/list/field[@name='invoice']"
+                position="after"
+            >
+                <field
+                    name="split_invoice_moeda"
+                    optional="show"
+                    column_invisible="not parent.split_moeda"
+                />
+                <field name="split_nf_reais" optional="show" sum="Total" />
+                <field name="split_recibo_reais" optional="show" sum="Total" />
+                <field name="split_documentos" optional="hide" />
+            </xpath>
+            <xpath
+                expr="//field[@name='split_extra_ids']/list/field[@name='invoice']"
+                position="after"
+            >
+                <field
+                    name="split_invoice_moeda"
+                    optional="show"
+                    column_invisible="not parent.split_moeda"
+                />
+                <field name="split_nf_reais" optional="show" sum="Total" />
+                <field name="split_recibo_reais" optional="show" sum="Total" />
+                <field name="split_documentos" optional="hide" />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Recibo retroativo -->
+    <record id="split_recibo_retroativo_view_form" model="ir.ui.view">
+        <field name="name">split.recibo.retroativo.form</field>
+        <field name="model">split.recibo.retroativo</field>
+        <field name="arch" type="xml">
+            <form string="Recibo com competência retroativa">
+                <div class="alert alert-warning" role="alert">
+                    <field name="mensagem" readonly="1" nolabel="1" />
+                </div>
+                <group>
+                    <field name="nao_perguntar_hoje" />
+                </group>
+                <field name="move_ids" invisible="1" />
+                <footer>
+                    <button
+                        name="action_confirmar"
+                        type="object"
+                        string="Sim, lançar"
+                        class="btn-primary"
+                    />
+                    <button
+                        string="Não, voltar"
+                        special="cancel"
+                        class="btn-secondary"
+                    />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <template id="report_recibo_split">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t
+                    t-call="split_financeiro.report_recibo_split_documento"
+                    t-lang="'pt_BR'"
+                />
+            </t>
+        </t>
+    </template>
+
+    <template id="report_recibo_split_documento">
+        <t t-call="web.basic_layout">
+            <t t-set="c" t-value="o.company_id" />
+            <t t-set="company" t-value="o.company_id" />
+            <t t-set="cli" t-value="o.partner_id" />
+            <t t-set="forte" t-value="c.primary_color or '#00a3c4'" />
+            <t t-set="claro" t-value="c.split_cor_clara or '#dff3f8'" />
+            <t t-set="data_fmt" t-value="{'widget': 'date', 'format': 'dd/MM/yyyy'}" />
+            <t
+                t-set="moeda_fmt"
+                t-value="{'widget': 'monetary', 'display_currency': o.currency_id}"
+            />
+            <t
+                t-set="linhas"
+                t-value="o.invoice_line_ids.filtered(lambda l: l.display_type == 'product')"
+            />
+            <style>
+                table[name="split_linhas"] thead th {
+                    background-color: <t t-out="forte" /> !important;
+                    color: #ffffff !important;
+                    vertical-align: middle !important;
+                }
+                table[name="split_linhas"] tbody td {
+                    background-color: <t t-out="claro" /> !important;
+                    color: #000000 !important;
+                    font-size: 92% !important;
+                }
+                table[name="split_linhas"] tbody tr + tr td {
+                    border-top: 1px solid #cfcfcf !important;
+                }
+                .split_totais td { white-space: nowrap; }
+                .split_totais td.text-end { min-width: 150px; }
+            </style>
+            <div t-attf-class="o_report_layout_bubble o_company_#{c.id}_layout">
+                <div class="page">
+                    <div style="display: table; width: 100%; margin-bottom: 10px;">
+                        <div
+                            style="display: table-cell; width: 58%; vertical-align: top;"
+                        >
+                            <div
+                                t-attf-style="background-color: {{claro}}; border-radius: 0 0 90px 0; padding: 12px 40px 14px 12px;"
+                            >
+                                <div style="display: table; width: 100%;">
+                                    <div
+                                        style="display: table-cell; width: 90px; vertical-align: middle;"
+                                    >
+                                        <img
+                                            t-if="c.logo"
+                                            t-att-src="image_data_uri(c.logo)"
+                                            style="max-height: 80px; max-width: 85px;"
+                                        />
+                                    </div>
+                                    <div
+                                        style="display: table-cell; vertical-align: middle; padding-left: 12px;"
+                                    >
+                                        <strong
+                                            t-attf-style="color: {{forte}};"
+                                        >Emitente</strong>
+                                        <div t-out="(c.name or '').upper()" />
+                                        <div>
+                                            <t t-out="c.street" />
+                                            <t t-if="c.street2">
+                                                <t t-out="c.street2" />
+                                            </t>
+                                        </div>
+                                        <div>
+                                            <t t-out="c.city" />
+                                            <t t-out="c.state_id.code" />
+                                            <t t-out="c.zip" />
+                                        </div>
+                                        <div t-if="c.vat">CNPJ: <t
+                                            t-out="c.vat"
+                                        /></div>
+                                        <div
+                                            t-if="c.split_inscricao_municipal"
+                                        >Inscrição municipal: <t
+                                            t-out="c.split_inscricao_municipal"
+                                        /></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            style="display: table-cell; vertical-align: top; padding: 12px 0 0 16px;"
+                        >
+                            <strong t-attf-style="color: {{forte}};">Tomador</strong>
+                            <div t-out="cli.split_razao_social or cli.name" />
+                            <div
+                                t-if="cli.split_cpf_cnpj or cli.vat"
+                                t-out="cli.split_cpf_cnpj or cli.vat"
+                            />
+                            <div t-if="cli.street">
+                                <t t-out="cli.street" />
+                                <t t-if="cli.street2">
+                                    <t t-out="cli.street2" />
+                                </t>
+                            </div>
+                            <div t-if="cli.city or cli.zip">
+                                <t t-out="cli.city" />
+                                <t t-if="cli.state_id">
+                                    <t t-out="cli.state_id.code" />
+                                </t>
+                                <t t-out="cli.zip" />
+                            </div>
+                            <div
+                                t-if="cli.country_id and cli.country_id.code != 'BR'"
+                                t-out="cli.country_id.name"
+                            />
+                        </div>
+                    </div>
+
+                    <h3 t-attf-style="color: {{forte}}; margin: 0 0 10px 0;">
+                    <t t-if="o.state == 'draft'">Rascunho de </t>Recibo <t
+                        t-out="o.name if o.name and o.name != '/' else ''"
+                    />
+                </h3>
+
+                    <div id="informations" class="row mb-3">
+                        <div class="col">
+                            <strong>Data de emissão</strong>
+                            <div t-field="o.invoice_date" t-options="data_fmt" />
+                        </div>
+                        <div class="col">
+                            <strong>Competência</strong>
+                            <div
+                                t-field="o.date"
+                                t-options="{'widget': 'date', 'format': 'MM/yyyy'}"
+                            />
+                        </div>
+                        <div class="col">
+                            <strong>Vencimento</strong>
+                            <div t-field="o.invoice_date_due" t-options="data_fmt" />
+                        </div>
+                    </div>
+
+                    <p>
+                    Recebemos de <strong
+                        t-out="cli.split_razao_social or cli.name"
+                    /> a importância de
+                    <strong>
+                        <span t-field="o.amount_total" t-options="moeda_fmt" />
+                    </strong>
+                    <t t-set="extenso" t-value="o.split_valor_por_extenso()" />
+                    <t t-if="extenso">(<t t-out="extenso" />)</t>,
+                    referente aos serviços abaixo.
+                </p>
+
+                    <table
+                        class="table table-sm o_main_table table-borderless"
+                        name="split_linhas"
+                    >
+                        <thead>
+                            <tr>
+                                <th class="text-start" style="width: 25%;">Projeto</th>
+                                <th class="text-start">Descrição do serviço</th>
+                                <th class="text-start" style="width: 10%;">Parcela</th>
+                                <th class="text-end" style="width: 18%;">Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="linhas" t-as="l">
+                                <td
+                                    t-out="' + '.join(l.split_projetos_linha()) or '-'"
+                                />
+                                <td
+                                    style="white-space: pre-line;"
+                                    t-out="l.split_servico or l.name or '-'"
+                                />
+                                <td
+                                    t-out="l.split_parcela or l.split_parcela_id.sudo().rotulo or ''"
+                                />
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <span
+                                        t-field="l.price_subtotal"
+                                        t-options="moeda_fmt"
+                                    />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="row mt-2" style="page-break-inside: avoid;">
+                        <div class="col-7">
+                            <div
+                                t-if="o.narration"
+                                style="white-space: pre-line;"
+                                t-field="o.narration"
+                            />
+                        </div>
+                        <div class="col-5">
+                            <table
+                                class="o_total_table table table-sm table-borderless split_totais"
+                                style="width: auto; margin-left: auto;"
+                            >
+                                <tr>
+                                    <td>
+                                        <strong>Total</strong>
+                                    </td>
+                                    <td class="text-end">
+                                        <strong>
+                                            <span
+                                                t-field="o.amount_total"
+                                                t-options="moeda_fmt"
+                                            />
+                                        </strong>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4" style="page-break-inside: avoid;">
+                        <div>
+                            <t t-if="c.city"><t t-out="c.city" />, </t>
+                            <span
+                                t-field="o.invoice_date"
+                                t-options="{'widget': 'date', 'format': &quot;d 'de' MMMM 'de' y&quot;}"
+                            />
+                        </div>
+                        <img
+                            t-if="c.split_assinatura"
+                            t-att-src="image_data_uri(c.split_assinatura)"
+                            style="height: 70px; width: auto;"
+                        />
+                        <div t-else="" style="height: 50px;" />
+                        <div
+                            style="border-top: 1px solid #333; width: 45%; margin: 0 auto;"
+                            t-out="c.split_assinante"
+                        />
+                        <div t-out="(c.name or '').upper()" />
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

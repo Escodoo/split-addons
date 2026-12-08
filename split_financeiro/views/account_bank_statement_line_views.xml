@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Cartões da lista de conciliação: número da linha no mês -->
+    <record id="split_bank_statement_line_reconcile_kanban" model="ir.ui.view">
+        <field name="name">account.bank.statement.line.reconcile.kanban.split</field>
+        <field name="model">account.bank.statement.line</field>
+        <field
+            name="inherit_id"
+            ref="account_reconcile_oca.bank_statement_line_reconcile_view"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//t[@t-name='card']//field[@name='date']" position="before">
+                <field name="split_seq_mes" class="text-muted me-2" />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="split_bank_statement_line_form_reconcile_view" model="ir.ui.view">
+        <field name="name">account.bank.statement.line.reconcile.split</field>
+        <field name="model">account.bank.statement.line</field>
+        <field
+            name="inherit_id"
+            ref="account_reconcile_oca.bank_statement_line_form_reconcile_view"
+        />
+        <field name="arch" type="xml">
+            <!-- Travas no formato do Odoo 18 (as da OCA usam um formato antigo, ignorado). -->
+            <xpath expr="//field[@name='manual_account_id']" position="attributes">
+                <attribute
+                    name="readonly"
+                >manual_kind == 'liquidity' or manual_exchange_counterpart or not manual_reference or is_reconciled or manual_line_id</attribute>
+            </xpath>
+            <xpath expr="//field[@name='manual_partner_id']" position="attributes">
+                <attribute
+                    name="readonly"
+                >manual_exchange_counterpart or not manual_reference or is_reconciled or (manual_line_id and manual_kind != 'liquidity')</attribute>
+                <attribute name="context">{'split_detalhado': True}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='manual_name']" position="attributes">
+                <attribute name="string">Histórico</attribute>
+                <attribute
+                    name="readonly"
+                >manual_kind == 'liquidity' or manual_exchange_counterpart or not manual_reference or is_reconciled or manual_line_id</attribute>
+            </xpath>
+            <xpath
+                expr="//field[@name='manual_amount_in_currency']"
+                position="attributes"
+            >
+                <attribute name="invisible">not manual_in_currency</attribute>
+                <attribute
+                    name="readonly"
+                >manual_kind == 'liquidity' or manual_exchange_counterpart or not manual_reference or is_reconciled</attribute>
+            </xpath>
+            <xpath expr="//field[@name='manual_amount']" position="attributes">
+                <attribute
+                    name="readonly"
+                >manual_kind == 'liquidity' or manual_exchange_counterpart or not manual_reference or is_reconciled</attribute>
+            </xpath>
+            <xpath expr="//field[@name='manual_partner_id']" position="after">
+                <field
+                    name="manual_split_razao_social"
+                    class="text-muted"
+                    invisible="not manual_partner_id"
+                />
+                <field
+                    name="manual_split_cpf_cnpj"
+                    class="text-muted"
+                    invisible="not manual_partner_id"
+                />
+                <field
+                    name="manual_split_cpf_vinculado"
+                    class="text-muted"
+                    invisible="not manual_partner_id"
+                />
+                <field
+                    name="manual_split_partner_ref"
+                    class="text-muted"
+                    invisible="not manual_partner_id"
+                />
+            </xpath>
+            <xpath expr="//field[@name='analytic_distribution']" position="after">
+                <field
+                    name="manual_split_justificativa_id"
+                    string="Justificativa"
+                    options="{'no_create': True, 'no_open': True}"
+                    invisible="manual_kind == 'liquidity' or manual_reference == False or manual_line_id"
+                    readonly="is_reconciled == True"
+                />
+                <field
+                    name="manual_split_contrato"
+                    invisible="manual_kind == 'liquidity' or manual_reference == False or manual_line_id"
+                    readonly="is_reconciled == True"
+                />
+                <field
+                    name="manual_split_servico_ids"
+                    widget="many2many_tags"
+                    options="{'no_create': True, 'no_open': True}"
+                    invisible="manual_kind == 'liquidity' or manual_reference == False or manual_line_id"
+                    readonly="is_reconciled == True"
+                />
+                <field
+                    name="manual_split_parcela"
+                    invisible="manual_kind == 'liquidity' or manual_reference == False"
+                    readonly="is_reconciled == True"
+                />
+                <field
+                    name="manual_split_tipo_documento"
+                    invisible="manual_kind == 'liquidity' or manual_reference == False or manual_line_id"
+                    readonly="is_reconciled == True"
+                />
+                <field
+                    name="manual_split_numero_documento"
+                    invisible="manual_kind == 'liquidity' or manual_reference == False or manual_line_id"
+                    readonly="is_reconciled == True"
+                />
+                <label
+                    for="manual_split_valor_documento"
+                    string="Valor do documento"
+                    invisible="manual_kind == 'liquidity' or manual_reference == False or manual_line_id"
+                />
+                <div
+                    class="o_row"
+                    invisible="manual_kind == 'liquidity' or manual_reference == False or manual_line_id"
+                >
+                    <field
+                        name="manual_split_valor_documento"
+                        readonly="is_reconciled == True"
+                    />
+                    <field
+                        name="manual_split_moeda_documento_id"
+                        options="{'no_create': True, 'no_open': True}"
+                        readonly="is_reconciled == True"
+                    />
+                </div>
+                <label
+                    for="manual_split_cambio_origem"
+                    string="Câmbio da linha"
+                    invisible="manual_kind == 'liquidity' or manual_reference == False"
+                />
+                <div
+                    class="o_row"
+                    invisible="manual_kind == 'liquidity' or manual_reference == False"
+                >
+                    <field
+                        name="manual_split_cambio_origem"
+                        readonly="is_reconciled == True"
+                    />
+                    <field
+                        name="manual_split_cambio_taxa"
+                        readonly="is_reconciled == True or manual_split_cambio_origem in ('bacen', 'recebido')"
+                    />
+                    <field
+                        name="manual_split_valor_brl"
+                        readonly="is_reconciled == True or manual_split_cambio_origem != 'recebido'"
+                    />
+                </div>
+            </xpath>
+            <xpath
+                expr="//page[@name='narration']//field[@name='payment_ref']"
+                position="attributes"
+            >
+                <attribute name="readonly">1</attribute>
+                <attribute name="string">Rótulo (histórico do banco)</attribute>
+            </xpath>
+            <xpath
+                expr="//page[@name='narration']//field[@name='payment_ref']"
+                position="before"
+            >
+                <field name="split_seq_mes" />
+            </xpath>
+            <xpath expr="//page[@name='manual']" position="after">
+                <page name="split_cambio" string="Câmbio gerencial">
+                    <group>
+                        <group>
+                            <field name="split_valor_empresa" />
+                            <field name="split_cambio_origem" />
+                            <field
+                                name="split_cambio_taxa"
+                                readonly="split_cambio_origem in ('bacen', 'recebido', 'linhas')"
+                            />
+                        </group>
+                        <group>
+                            <field
+                                name="split_valor_brl"
+                                readonly="split_cambio_origem != 'recebido'"
+                            />
+                            <field
+                                name="split_cambio_efetivo"
+                                invisible="split_cambio_origem != 'linhas'"
+                            />
+                            <field
+                                name="split_cambio_efetivo"
+                                invisible="split_cambio_origem != 'recebido'"
+                            />
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

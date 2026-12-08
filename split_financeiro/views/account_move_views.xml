@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="split_account_move_view_form" model="ir.ui.view">
+        <field name="name">account.move.form.split</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form" />
+        <field name="arch" type="xml">
+            <!-- Datas: emissão, competência (data contábil), vencimento,
+                 vencimento original e pagamento. -->
+            <xpath expr="(//label[@for='invoice_date'])[2]" position="attributes">
+                <attribute name="string">Data de emissão</attribute>
+            </xpath>
+            <xpath
+                expr="//label[@for='invoice_date']/following::field[@name='date'][1]"
+                position="attributes"
+            >
+                <attribute name="string">Data de competência</attribute>
+            </xpath>
+            <!-- Fornecedor/cliente: só cadastros financeiros, com a lista detalhada
+                 (razão social, documento, CPF vinculado e id), sem sugestões da
+                 internet e sem criar cadastro por aqui. -->
+            <xpath
+                expr="//field[@name='partner_id'][@widget='res_partner_many2one']"
+                position="attributes"
+            >
+                <attribute name="widget">many2one</attribute>
+                <attribute name="context">{'split_detalhado': True}</attribute>
+                <attribute
+                    name="domain"
+                >[('split_cadastro_financeiro', '=', True), ('split_cadastro_interno', '=', False), ('company_id', 'in', (False, company_id))]</attribute>
+                <attribute
+                    name="options"
+                >{'no_create': True, 'no_quick_create': True, 'no_create_edit': True}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_date_due']/.." position="after">
+                <field
+                    name="split_vencimento_original"
+                    invisible="move_type == 'entry'"
+                />
+                <field name="split_data_pagamento" invisible="move_type == 'entry'" />
+            </xpath>
+            <xpath
+                expr="//field[@name='invoice_line_ids']/list/field[@name='name']"
+                position="after"
+            >
+                <!-- Conta que veio do site: justificativa, contrato e serviço só mudam no site. -->
+                <field
+                    name="split_justificativa_id"
+                    optional="show"
+                    options="{'no_create': True}"
+                    readonly="parent.split_origem == 'site'"
+                />
+                <field
+                    name="split_contrato"
+                    optional="show"
+                    readonly="parent.split_origem == 'site'"
+                />
+                <field
+                    name="split_servico_ids"
+                    optional="show"
+                    widget="many2many_tags"
+                    options="{'no_create': True}"
+                    readonly="parent.split_origem == 'site'"
+                />
+                <field name="split_parcela" optional="show" />
+                <field
+                    name="split_gera_credito"
+                    optional="hide"
+                    column_invisible="parent.move_type not in ('in_invoice', 'in_refund')"
+                />
+            </xpath>
+            <xpath
+                expr="//field[@name='line_ids']/list/field[@name='name']"
+                position="after"
+            >
+                <field
+                    name="split_justificativa_id"
+                    optional="show"
+                    options="{'no_create': True}"
+                    readonly="parent.split_origem == 'site'"
+                />
+                <field
+                    name="split_contrato"
+                    optional="hide"
+                    readonly="parent.split_origem == 'site'"
+                />
+                <field
+                    name="split_servico_ids"
+                    optional="hide"
+                    widget="many2many_tags"
+                    options="{'no_create': True}"
+                    readonly="parent.split_origem == 'site'"
+                />
+                <field name="split_parcela" optional="show" />
+                <field name="split_tipo_documento" optional="hide" />
+                <field name="split_numero_documento" optional="hide" />
+                <field name="split_cambio_taxa" optional="hide" />
+                <field name="split_valor_brl" optional="hide" />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="split_account_move_line_view_list" model="ir.ui.view">
+        <field name="name">account.move.line.list.split</field>
+        <field name="model">account.move.line</field>
+        <field name="inherit_id" ref="account.view_move_line_tree" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="split_justificativa_id" optional="show" />
+                <field name="split_contrato" optional="hide" />
+                <field
+                    name="split_servico_ids"
+                    optional="hide"
+                    widget="many2many_tags"
+                />
+                <field name="split_parcela" optional="hide" />
+                <field name="split_cambio_taxa" optional="hide" />
+                <field name="split_valor_brl" optional="hide" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

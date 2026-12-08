@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="split_res_partner_view_form" model="ir.ui.view">
+        <field name="name">res.partner.form.split</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Cadastro Split" name="split_cadastro">
+                    <field name="split_pode_editar" invisible="1" />
+                    <group>
+                        <group string="Financeiro (protegido)">
+                            <field
+                                name="split_cadastro_financeiro"
+                                readonly="not split_pode_editar"
+                            />
+                            <field
+                                name="split_tipo_contato"
+                                required="split_cadastro_financeiro"
+                                readonly="split_cadastro_financeiro and not split_pode_editar"
+                            />
+                            <field
+                                name="split_tipo_pessoa"
+                                required="split_cadastro_financeiro"
+                                readonly="split_cadastro_financeiro and not split_pode_editar"
+                            />
+                            <field
+                                name="split_cpf_cnpj"
+                                required="split_cadastro_financeiro"
+                                readonly="split_cadastro_financeiro and not split_pode_editar"
+                            />
+                            <field
+                                name="split_cpf_vinculado"
+                                required="split_cadastro_financeiro"
+                                readonly="split_cadastro_financeiro and not split_pode_editar"
+                            />
+                            <field
+                                name="split_razao_social"
+                                required="split_cadastro_financeiro"
+                                readonly="split_cadastro_financeiro and not split_pode_editar"
+                            />
+                        </group>
+                        <group string="Vindos do RH">
+                            <field name="split_email_pessoal" />
+                            <field name="split_email_profissional" />
+                            <field name="split_nome_creditos" />
+                            <field name="split_nome_social" />
+                        </group>
+                        <group string="Invoices">
+                            <field name="split_contato_invoice" />
+                        </group>
+                    </group>
+                    <group
+                        string="Receita Federal (atualizado todo dia 1º)"
+                        invisible="split_tipo_pessoa != 'pj'"
+                    >
+                        <group>
+                            <field
+                                name="split_receita_situacao_cadastral"
+                                decoration-success="split_receita_situacao_cadastral == 'ATIVA'"
+                                decoration-danger="split_receita_situacao_cadastral == 'BAIXADA'"
+                                decoration-warning="split_receita_situacao_cadastral in ('INAPTA', 'SUSPENSA')"
+                            />
+                            <field name="split_receita_data_situacao" />
+                            <field name="split_receita_porte" />
+                            <field name="split_receita_regime" />
+                            <field name="split_receita_atualizado_em" />
+                            <field name="split_receita_situacao" />
+                        </group>
+                        <group>
+                            <field name="split_receita_simples" />
+                            <field name="split_receita_data_opcao_simples" />
+                            <field name="split_receita_data_exclusao_simples" />
+                            <field name="split_receita_simei" />
+                            <field name="split_receita_data_opcao_simei" />
+                            <field name="split_receita_data_exclusao_simei" />
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="split_res_partner_view_search" model="ir.ui.view">
+        <field name="name">res.partner.search.split</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="split_razao_social" />
+                <field name="split_cpf_cnpj" />
+                <field name="split_cpf_vinculado" />
+                <filter
+                    name="split_cadastros"
+                    string="Cadastros financeiros"
+                    domain="[('split_cadastro_financeiro', '=', True), ('split_cadastro_interno', '=', False)]"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="split_res_partner_view_list" model="ir.ui.view">
+        <field name="name">res.partner.list.split</field>
+        <field name="model">res.partner</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list>
+                <header>
+                    <button
+                        name="action_split_atualizar_receita"
+                        type="object"
+                        string="Atualizar dados da Receita"
+                        display="always"
+                    />
+                </header>
+                <field name="name" string="Nome completo" />
+                <field name="split_razao_social" />
+                <field name="split_tipo_contato" />
+                <field name="split_tipo_pessoa" />
+                <field name="split_cpf_cnpj" />
+                <field name="split_cpf_vinculado" />
+                <field name="split_receita_porte" optional="hide" />
+                <field name="split_receita_regime" optional="hide" />
+                <field name="split_receita_simples" optional="hide" />
+                <field name="split_receita_simei" optional="hide" />
+            </list>
+        </field>
+    </record>
+
+    <record id="split_cadastros_action" model="ir.actions.act_window">
+        <field name="name">Cadastros financeiros</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="split_res_partner_view_list" />
+        <field
+            name="context"
+        >{'search_default_split_cadastros': 1, 'default_split_cadastro_financeiro': True}</field>
+    </record>
+</odoo>

@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="split_saidas_entradas_view_list" model="ir.ui.view">
+        <field name="name">account.analytic.line.split.saidas.entradas</field>
+        <field name="model">account.analytic.line</field>
+        <field name="arch" type="xml">
+            <list string="Saídas e entradas" create="0" edit="0" sample="1">
+                <field name="split_pag_data" />
+                <field name="date" string="Data contábil" optional="hide" />
+                <field name="partner_id" string="Nome completo" />
+                <field name="split_tipo_contato" optional="show" />
+                <field name="split_razao_social" optional="hide" />
+                <field name="split_cpf_cnpj" optional="hide" />
+                <field name="split_cpf_vinculado" optional="hide" />
+                <field name="split_mei" optional="hide" />
+                <!-- "account_id" é trocado pela coluna do plano Budgets ao abrir a tela. -->
+                <field name="account_id" string="Budget" optional="show" />
+                <field name="general_account_id" string="Categoria contábil" />
+                <field name="name" string="Histórico" optional="show" />
+                <field name="split_pag_rotulo" optional="hide" />
+                <field name="split_justificativa_id" optional="show" />
+                <field name="split_contrato" optional="show" />
+                <field name="split_servicos" optional="show" />
+                <field name="split_parcela" optional="show" />
+                <field name="split_tipo_documento" optional="show" />
+                <field name="split_numero_documento" optional="hide" />
+                <field name="split_pago_usd" sum="Total USD" optional="show" />
+                <field name="split_pago_cad" sum="Total CAD" optional="hide" />
+                <field name="split_pago_eur" sum="Total EUR" optional="hide" />
+                <field name="split_pago_brl" sum="Total BRL" optional="show" />
+                <field name="split_cambio_taxa" optional="show" />
+                <field name="split_cambio_origem" optional="hide" />
+                <field name="split_veio_br" optional="show" />
+                <field name="split_doc_usd" optional="hide" />
+                <field name="split_doc_cad" optional="hide" />
+                <field name="split_doc_eur" optional="hide" />
+                <field name="split_doc_brl" optional="hide" />
+                <field name="split_extrato_usd" optional="hide" />
+                <field name="split_extrato_cad" optional="hide" />
+                <field name="split_extrato_eur" optional="hide" />
+                <field name="split_extrato_brl" optional="hide" />
+                <field name="split_pag_conta_id" optional="show" />
+                <field
+                    name="company_id"
+                    string="Empresa"
+                    optional="hide"
+                    groups="base.group_multi_company"
+                />
+                <field name="split_situacao" optional="hide" />
+                <field name="split_data_emissao" optional="hide" />
+                <field name="split_data_competencia" optional="hide" />
+                <field name="split_data_vencimento" optional="hide" />
+                <field name="split_pag_extrato" optional="show" />
+                <field name="split_documento_id" optional="hide" />
+                <field name="currency_id" column_invisible="1" />
+            </list>
+        </field>
+    </record>
+
+    <record id="split_saidas_entradas_view_search" model="ir.ui.view">
+        <field name="name">account.analytic.line.split.search</field>
+        <field name="model">account.analytic.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="date" />
+                <field name="partner_id" />
+                <field name="account_id" string="Budget" />
+                <field name="general_account_id" string="Categoria contábil" />
+                <field name="split_justificativa_id" />
+                <field name="split_contrato" />
+                <field name="split_pag_conta_id" />
+                <field name="split_tipo_documento" />
+                <field name="split_veio_br" />
+                <field name="name" string="Histórico" />
+                <filter
+                    name="saidas"
+                    string="Saídas"
+                    domain="[('amount', '&lt;', 0)]"
+                />
+                <filter
+                    name="entradas"
+                    string="Entradas"
+                    domain="[('amount', '&gt;', 0)]"
+                />
+                <separator />
+                <filter
+                    name="pagas"
+                    string="Pagas"
+                    domain="[('split_pag_data', '!=', False)]"
+                />
+                <filter
+                    name="nao_pagas"
+                    string="Não pagas"
+                    domain="[('split_pag_data', '=', False)]"
+                />
+                <separator />
+                <filter
+                    name="este_mes"
+                    string="Este mês"
+                    domain="[('date', '&gt;=', (context_today().replace(day=1)).strftime('%Y-%m-%d'))]"
+                />
+                <group>
+                    <filter
+                        name="por_mes"
+                        string="Mês"
+                        context="{'group_by': 'date:month'}"
+                    />
+                    <filter
+                        name="por_mes_pagamento"
+                        string="Mês do pagamento"
+                        context="{'group_by': 'split_pag_data:month'}"
+                    />
+                    <filter
+                        name="por_budget"
+                        string="Budget"
+                        context="{'group_by': 'account_id'}"
+                    />
+                    <filter
+                        name="por_categoria"
+                        string="Categoria contábil"
+                        context="{'group_by': 'general_account_id'}"
+                    />
+                    <filter
+                        name="por_justificativa"
+                        string="Justificativa"
+                        context="{'group_by': 'split_justificativa_id'}"
+                    />
+                    <filter
+                        name="por_contrato"
+                        string="Contrato"
+                        context="{'group_by': 'split_contrato'}"
+                    />
+                    <filter
+                        name="por_parceiro"
+                        string="Cadastro"
+                        context="{'group_by': 'partner_id'}"
+                    />
+                    <filter
+                        name="por_banco"
+                        string="Banco"
+                        context="{'group_by': 'split_pag_conta_id'}"
+                    />
+                    <filter
+                        name="por_tipo_doc"
+                        string="Tipo de documento"
+                        context="{'group_by': 'split_tipo_documento'}"
+                    />
+                    <filter
+                        name="por_veio_br"
+                        string="Veio para o BR?"
+                        context="{'group_by': 'split_veio_br'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="split_saidas_entradas_action" model="ir.actions.act_window">
+        <field name="name">Saídas e entradas</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="search_view_id" ref="split_saidas_entradas_view_search" />
+        <field name="context">{'search_default_por_mes': 1}</field>
+    </record>
+
+    <record id="split_saidas_entradas_action_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="split_saidas_entradas_view_list" />
+        <field name="act_window_id" ref="split_saidas_entradas_action" />
+    </record>
+
+    <menuitem
+        id="split_menu_saidas_entradas"
+        name="Saídas e entradas"
+        parent="account.menu_finance_reports"
+        action="split_saidas_entradas_action"
+        sequence="5"
+    />
+</odoo>

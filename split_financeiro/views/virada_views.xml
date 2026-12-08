@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="split_zerar_movimento_form" model="ir.ui.view">
+        <field name="name">split.zerar.movimento.form</field>
+        <field name="model">split.zerar.movimento</field>
+        <field name="arch" type="xml">
+            <form string="Zerar movimentação">
+                <div class="alert alert-danger" role="alert" invisible="resultado">
+                    Apaga do Odoo todo o movimento de antes da virada (extratos, conciliações, contas a pagar e a
+                    receber, NFs, recibos, invoices, pagamentos, lançamentos, envios ao Brasil e NFs importadas).
+                    Não tem volta: faça o backup antes. Depois da virada de 2027, esta tela fica travada.
+                </div>
+                <group invisible="resultado">
+                    <field name="resumo" nolabel="1" colspan="2" />
+                    <field name="confirmacao" placeholder="ZERAR" />
+                </group>
+                <group invisible="not resultado">
+                    <field name="resultado" nolabel="1" colspan="2" />
+                </group>
+                <footer>
+                    <button
+                        name="action_zerar"
+                        type="object"
+                        string="Zerar"
+                        class="btn-danger"
+                        invisible="resultado"
+                    />
+                    <button special="cancel" string="Fechar" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="split_zerar_movimento_action" model="ir.actions.act_window">
+        <field name="name">Zerar movimentação (antes da virada)</field>
+        <field name="res_model">split.zerar.movimento</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="split_menu_zerar_movimento"
+        name="Zerar movimentação (antes da virada)"
+        parent="split_financeiro.split_menu_raiz"
+        action="split_zerar_movimento_action"
+        sequence="99"
+        groups="base.group_system"
+    />
+</odoo>

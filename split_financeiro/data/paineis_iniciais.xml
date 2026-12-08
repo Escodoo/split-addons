@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <!-- Os cinco painéis combinados. Depois de instalados, são seus: pode mudar à vontade. -->
+    <record id="painel_eventos" model="split.painel">
+        <field name="name">Eventos</field>
+        <field name="palavras">EVENTO</field>
+        <field name="sequence">10</field>
+        <field name="cor">#8B95FF</field>
+    </record>
+    <record id="painel_espaco" model="split.painel">
+        <field name="name">Espaço físico</field>
+        <field name="palavras">ESPAÇO FÍSICO</field>
+        <field name="sequence">20</field>
+        <field name="cor">#4FD1C5</field>
+    </record>
+    <record id="painel_tarifas" model="split.painel">
+        <field name="name">Tarifas bancárias</field>
+        <field name="palavras">TARIFA BANCÁRIA</field>
+        <field name="sequence">30</field>
+        <field name="cor">#F6AD55</field>
+    </record>
+    <record id="painel_ferramentas" model="split.painel">
+        <field name="name">Ferramentas</field>
+        <field name="palavras">FERRAMENTAS</field>
+        <field name="sequence">40</field>
+        <field name="cor">#B794F4</field>
+    </record>
+    <record id="painel_juros" model="split.painel">
+        <field name="name">Juros</field>
+        <field name="palavras">JUROS</field>
+        <field name="sequence">50</field>
+        <field name="cor">#FC8181</field>
+    </record>
+</odoo>

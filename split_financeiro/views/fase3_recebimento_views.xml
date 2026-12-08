@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="split_recebimento_br_regra_empresa" model="ir.rule">
+        <field name="name">Recebimento na SplitBR: empresas do usuário</field>
+        <field name="model_id" ref="model_split_recebimento_br" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="split_recebimento_br_linha_regra_empresa" model="ir.rule">
+        <field name="name">Parcela do recebimento: empresas do usuário</field>
+        <field name="model_id" ref="model_split_recebimento_br_linha" />
+        <field
+            name="domain_force"
+        >[('recebimento_id.company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="split_recebimento_br_view_list" model="ir.ui.view">
+        <field name="name">split.recebimento.br.list</field>
+        <field name="model">split.recebimento.br</field>
+        <field name="arch" type="xml">
+            <list
+                decoration-muted="state == 'desfeito'"
+                decoration-info="state == 'rascunho'"
+            >
+                <field name="data" />
+                <field name="company_id" groups="base.group_multi_company" />
+                <field name="tomador_id" />
+                <field name="cliente_final_id" optional="show" />
+                <field name="taxa" optional="show" />
+                <field name="total_reais" sum="Total" />
+                <field name="nf_id" optional="show" />
+                <field name="recibo_id" optional="show" />
+                <field name="variacao" optional="hide" />
+                <field name="state" />
+            </list>
+        </field>
+    </record>
+
+    <record id="split_recebimento_br_view_form" model="ir.ui.view">
+        <field name="name">split.recebimento.br.form</field>
+        <field name="model">split.recebimento.br</field>
+        <field name="arch" type="xml">
+            <form string="Recebimento na SplitBR">
+                <header>
+                    <button
+                        name="action_calcular"
+                        type="object"
+                        string="Calcular"
+                        class="btn-secondary"
+                        invisible="state != 'rascunho' or not invoice_ids"
+                    />
+                    <button
+                        name="action_confirmar"
+                        type="object"
+                        string="Gerar NF e recibo e conciliar"
+                        class="btn-primary"
+                        invisible="state != 'rascunho'"
+                        confirm="Gerar a NF e o recibo e ligar às entradas escolhidas?"
+                    />
+                    <button
+                        name="action_desfazer"
+                        type="object"
+                        string="Desfazer"
+                        invisible="state != 'feito'"
+                        groups="account.group_account_manager"
+                        confirm="Desfazer? As entradas voltam a ficar sem conciliação e a NF e o recibo são cancelados."
+                    />
+                    <field
+                        name="state"
+                        widget="statusbar"
+                        statusbar_visible="rascunho,feito"
+                    />
+                </header>
+                <sheet>
+                    <div class="text-muted mb-3">
+                        Liga o dinheiro que entrou na SplitBR às invoices (ou às parcelas) e gera a NF e o recibo,
+                        já conciliados. Dinheiro que chegou em reais: câmbio = reais ÷ moeda das invoices.
+                        Dinheiro que chegou na Wise USD: escolha também a conversão (saída em dólar e entrada em
+                        reais); a diferença para o valor do dia da entrada vai para Ganho/Perda Cambial.
+                    </div>
+                    <group>
+                        <group string="O que o dinheiro paga">
+                            <field
+                                name="company_id"
+                                options="{'no_create': True, 'no_open': True}"
+                                readonly="state != 'rascunho'"
+                            />
+                            <field
+                                name="invoice_ids"
+                                widget="many2many_tags"
+                                readonly="state != 'rascunho'"
+                                options="{'no_create': True}"
+                            />
+                            <field
+                                name="tomador_id"
+                                options="{'no_create': True}"
+                                readonly="state != 'rascunho'"
+                            />
+                            <field
+                                name="cliente_final_id"
+                                options="{'no_create': True}"
+                                readonly="state != 'rascunho'"
+                            />
+                            <field name="pct_nf" readonly="state != 'rascunho'" />
+                            <field
+                                name="conta_receita_id"
+                                options="{'no_create': True, 'no_open': True}"
+                                readonly="state != 'rascunho'"
+                            />
+                        </group>
+                        <group string="Dinheiro e câmbio">
+                            <field name="data" readonly="state != 'rascunho'" />
+                            <field name="numero_nf" readonly="state != 'rascunho'" />
+                            <field name="moeda_invoices" invisible="not invoice_ids" />
+                            <field name="total_moeda" invisible="not invoice_ids" />
+                            <field name="moeda_entradas" />
+                            <field name="entrou_reais" invisible="entrou_moeda" />
+                            <field name="entrou_moeda" invisible="not entrou_moeda" />
+                            <field name="taxa" />
+                            <field name="total_reais" />
+                            <field
+                                name="variacao"
+                                invisible="state != 'feito' or not variacao"
+                            />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Entradas do dinheiro" name="entradas">
+                            <field name="entrada_ids" readonly="state != 'rascunho'">
+                                <list>
+                                    <field name="date" />
+                                    <field name="journal_id" />
+                                    <field name="payment_ref" />
+                                    <field name="partner_id" optional="show" />
+                                    <field name="amount" />
+                                    <field name="currency_id" column_invisible="1" />
+                                </list>
+                            </field>
+                            <div invisible="not entrou_moeda">
+                                <separator
+                                    string="Conversão para reais (câmbio de fechamento): saída em moeda"
+                                />
+                                <field
+                                    name="conversao_saida_ids"
+                                    readonly="state != 'rascunho'"
+                                >
+                                    <list>
+                                        <field name="date" />
+                                        <field name="journal_id" />
+                                        <field name="payment_ref" />
+                                        <field name="amount" />
+                                    </list>
+                                </field>
+                                <separator string="Conversão: entrada em reais" />
+                                <field
+                                    name="conversao_entrada_ids"
+                                    readonly="state != 'rascunho'"
+                                >
+                                    <list>
+                                        <field name="date" />
+                                        <field name="journal_id" />
+                                        <field name="payment_ref" />
+                                        <field name="amount" />
+                                    </list>
+                                </field>
+                            </div>
+                        </page>
+                        <page string="Parcelas" name="parcelas">
+                            <field name="linha_ids" readonly="state != 'rascunho'">
+                                <list editable="bottom">
+                                    <field name="company_id" column_invisible="1" />
+                                    <field
+                                        name="parcela_id"
+                                        options="{'no_create': True}"
+                                    />
+                                    <field name="descricao" />
+                                    <field
+                                        name="justificativa_id"
+                                        options="{'no_create': True, 'no_open': True}"
+                                    />
+                                    <field name="valor_moeda" optional="show" />
+                                    <field name="valor_reais" sum="Total" />
+                                </list>
+                            </field>
+                            <group>
+                                <field name="soma_linhas" />
+                            </group>
+                        </page>
+                        <page
+                            string="Documentos"
+                            name="documentos"
+                            invisible="state == 'rascunho'"
+                        >
+                            <group>
+                                <field name="nf_id" />
+                                <field name="recibo_id" />
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="split_recebimento_br_action" model="ir.actions.act_window">
+        <field name="name">Recebimentos na SplitBR</field>
+        <field name="res_model">split.recebimento.br</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+        id="split_menu_recebimento_br"
+        name="Recebimentos na SplitBR"
+        parent="account.menu_finance_receivables"
+        action="split_recebimento_br_action"
+        sequence="25"
+    />
+
+    <!-- Conciliação: receita sem documento -->
+    <record id="split_bank_statement_line_form_sem_doc" model="ir.ui.view">
+        <field name="name">account.bank.statement.line.reconcile.split.sem.doc</field>
+        <field name="model">account.bank.statement.line</field>
+        <field
+            name="inherit_id"
+            ref="account_reconcile_oca.bank_statement_line_form_reconcile_view"
+        />
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='analytic_distribution']" position="before">
+                <field name="split_alerta_sem_doc" invisible="1" />
+                <div
+                    class="alert alert-danger"
+                    role="alert"
+                    colspan="2"
+                    invisible="not split_alerta_sem_doc"
+                >
+                    <field name="split_alerta_sem_doc" readonly="1" nolabel="1" />
+                </div>
+                <field
+                    name="split_receita_sem_doc"
+                    invisible="not split_alerta_sem_doc and not split_receita_sem_doc"
+                />
+                <field
+                    name="split_receita_sem_doc_confirma"
+                    invisible="not split_alerta_sem_doc and not split_receita_sem_doc_confirma"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>

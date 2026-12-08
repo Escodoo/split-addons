@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Linhas da folha: tudo numa página só (até 2.000 linhas) -->
+    <record id="split_folha_linha_view_list" model="ir.ui.view">
+        <field name="name">split.folha.linha.list</field>
+        <field name="model">split.folha.linha</field>
+        <field name="arch" type="xml">
+            <list
+                multi_edit="1"
+                create="0"
+                limit="2000"
+                decoration-warning="alterado_depois or reenviar_email"
+                decoration-muted="status in ('cancelado', 'pago')"
+                decoration-danger="tomador_diferente"
+            >
+                <header>
+                    <button
+                        name="action_liberar"
+                        type="object"
+                        string="Liberar selecionadas"
+                        class="btn-primary"
+                    />
+                    <button
+                        name="action_enviar_email"
+                        type="object"
+                        string="Enviar solicitação de nota"
+                        confirm="Enviar o e-mail de solicitação de nota, pela sua conta, para as pessoas das linhas selecionadas (com cópia para notasfiscais@splitstudio.tv)?"
+                    />
+                    <button
+                        name="action_voltar_aguardando"
+                        type="object"
+                        string="Voltar para aguardando"
+                    />
+                    <button
+                        name="action_ciencia_cancelada"
+                        type="object"
+                        string="Ciente das canceladas"
+                    />
+                    <button
+                        name="action_criar_conta"
+                        type="object"
+                        string="Criar conta a pagar (sem nota)"
+                    />
+                </header>
+                <field
+                    name="status"
+                    widget="badge"
+                    decoration-info="status == 'liberado'"
+                    decoration-warning="status == 'aguardando'"
+                    decoration-success="status in ('email', 'nf', 'pago')"
+                    decoration-danger="status == 'cancelado'"
+                />
+                <field name="budget" />
+                <field name="mes" optional="hide" />
+                <field name="valor_bruto" sum="Total bruto" />
+                <field name="valor_liberado" optional="hide" />
+                <field name="valor_liquido" optional="show" sum="Total líquido" />
+                <field name="retencoes" optional="hide" />
+                <field name="nome" />
+                <field name="servico" optional="show" />
+                <field name="contrato" optional="show" />
+                <field name="rubrica" optional="hide" />
+                <field name="creditos" optional="hide" />
+                <field name="cnpj_prestador" optional="show" />
+                <field name="razao_social" optional="hide" />
+                <field name="email" optional="hide" />
+                <field name="dados_bancarios" optional="hide" />
+                <field name="projeto" optional="hide" />
+                <field
+                    name="journal_id"
+                    options="{'no_create': True}"
+                    readonly="status in ('nf', 'pago', 'cancelado')"
+                />
+                <field name="pagador_id" optional="show" />
+                <field
+                    name="tomador_id"
+                    options="{'no_create': True}"
+                    readonly="status in ('nf', 'pago', 'cancelado')"
+                />
+                <field name="cnpj_tomador" optional="show" />
+                <field name="tomador_diferente" optional="hide" />
+                <field name="codigo_tributacao" optional="hide" />
+                <field name="nf_numero" optional="show" />
+                <field name="nf_emissao" optional="hide" />
+                <field name="nf_competencia" optional="hide" />
+                <field name="data_pagamento" optional="show" />
+                <field name="move_id" optional="hide" />
+                <field name="alterado_depois" optional="show" />
+                <field name="reenviar_email" optional="show" />
+                <field name="obs" optional="show" />
+            </list>
+        </field>
+    </record>
+
+    <record id="split_folha_linha_view_form" model="ir.ui.view">
+        <field name="name">split.folha.linha.form</field>
+        <field name="model">split.folha.linha</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button
+                        name="action_liberar"
+                        type="object"
+                        string="Liberar"
+                        class="btn-primary"
+                        invisible="status != 'aguardando'"
+                    />
+                    <button
+                        name="action_criar_conta"
+                        type="object"
+                        string="Criar conta a pagar (sem nota)"
+                        invisible="move_id or status not in ('liberado', 'email', 'nf')"
+                    />
+                    <field
+                        name="status"
+                        widget="statusbar"
+                        statusbar_visible="aguardando,liberado,email,nf,pago"
+                    />
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="nome" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Despesa">
+                            <field name="budget" />
+                            <field name="projeto" />
+                            <field name="mes" />
+                            <field name="servico" />
+                            <field name="contrato" />
+                            <field name="justificativa_id" />
+                            <field name="infos_incentivados" />
+                            <field name="valor_bruto" />
+                            <field name="valor_liberado" />
+                            <field name="valor_liquido" />
+                            <field name="retencoes" />
+                        </group>
+                        <group string="Pagamento">
+                            <field name="journal_id" options="{'no_create': True}" />
+                            <field name="pagador_id" />
+                            <field name="tomador_id" options="{'no_create': True}" />
+                            <field name="cnpj_tomador" />
+                            <field name="cnpj_prestador" />
+                            <field name="razao_social" />
+                            <field name="email" />
+                            <field name="dados_bancarios" />
+                            <field name="move_id" />
+                            <field name="data_pagamento" />
+                        </group>
+                        <group string="Nota fiscal">
+                            <field name="codigo_tributacao" />
+                            <field name="nf_numero" />
+                            <field name="nf_emissao" />
+                            <field name="nf_competencia" />
+                        </group>
+                        <group string="Controle">
+                            <field name="alterado_depois" />
+                            <field name="reenviar_email" />
+                            <field name="tomador_diferente" />
+                            <field name="obs" />
+                        </group>
+                    </group>
+                    <separator string="Descrição da nota (rubrica)" />
+                    <field name="rubrica" nolabel="1" />
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <record id="split_folha_linha_view_search" model="ir.ui.view">
+        <field name="name">split.folha.linha.search</field>
+        <field name="model">split.folha.linha</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="nome" />
+                <field name="budget" />
+                <field name="mes" />
+                <field name="cnpj_prestador" />
+                <filter
+                    name="aguardando"
+                    string="Aguardando liberação"
+                    domain="[('status', '=', 'aguardando')]"
+                />
+                <filter
+                    name="liberado"
+                    string="Liberado"
+                    domain="[('status', '=', 'liberado')]"
+                />
+                <filter
+                    name="email"
+                    string="E-mail enviado"
+                    domain="[('status', '=', 'email')]"
+                />
+                <filter
+                    name="nf"
+                    string="NF recebida"
+                    domain="[('status', '=', 'nf')]"
+                />
+                <filter name="pago" string="Pago" domain="[('status', '=', 'pago')]" />
+                <filter
+                    name="cancelado"
+                    string="Canceladas pelo produtor"
+                    domain="[('status', '=', 'cancelado')]"
+                />
+                <separator />
+                <filter
+                    name="atencao"
+                    string="Alteradas / reenviar e-mail"
+                    domain="['|', ('alterado_depois', '=', True), ('reenviar_email', '=', True)]"
+                />
+                <filter
+                    name="tomador"
+                    string="Tomador ≠ pagador"
+                    domain="[('tomador_diferente', '=', True)]"
+                />
+                <filter
+                    name="sem_conta"
+                    string="Sem conta bancária"
+                    domain="[('journal_id', '=', False)]"
+                />
+                <group expand="0" string="Agrupar por">
+                    <filter name="por_mes" string="Mês" context="{'group_by': 'mes'}" />
+                    <filter
+                        name="por_budget"
+                        string="Budget"
+                        context="{'group_by': 'budget'}"
+                    />
+                    <filter
+                        name="por_status"
+                        string="Status"
+                        context="{'group_by': 'status'}"
+                    />
+                    <filter
+                        name="por_tomador"
+                        string="Tomador"
+                        context="{'group_by': 'tomador_id'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="split_folha_linha_action" model="ir.actions.act_window">
+        <field name="name">Equipe Folha</field>
+        <field name="res_model">split.folha.linha</field>
+        <field name="view_mode">list,form</field>
+        <!-- linhas que chegaram com o mês congelado ficam invisíveis até descongelar -->
+        <field name="domain">[('na_fila', '=', False), ('oculta', '=', False)]</field>
+        <field name="context">{'search_default_por_mes': 1}</field>
+    </record>
+
+    <!-- Meses: congelar para conferir -->
+    <record id="split_folha_mes_view_list" model="ir.ui.view">
+        <field name="name">split.folha.mes.list</field>
+        <field name="model">split.folha.mes</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-info="congelada">
+                <field name="name" />
+                <field name="congelada" />
+                <field name="congelada_por" />
+                <field name="congelada_em" />
+                <field name="na_fila" />
+                <button
+                    name="action_congelar"
+                    type="object"
+                    string="Congelar"
+                    icon="fa-lock"
+                    invisible="congelada"
+                />
+                <button
+                    name="action_descongelar"
+                    type="object"
+                    string="Descongelar"
+                    icon="fa-unlock"
+                    invisible="not congelada"
+                />
+            </list>
+        </field>
+    </record>
+    <record id="split_folha_mes_action" model="ir.actions.act_window">
+        <field name="name">Equipe Folha - meses</field>
+        <field name="res_model">split.folha.mes</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Cadastros sem solicitação de nota por e-mail (sigilo) -->
+    <record id="split_partner_sem_email_view_list" model="ir.ui.view">
+        <field name="name">res.partner.sem.email.folha</field>
+        <field name="model">res.partner</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0" delete="0">
+                <field name="split_sem_email_folha" widget="boolean_toggle" />
+                <field name="id" string="Id" />
+                <field name="name" readonly="1" string="Nome completo" />
+                <field name="split_cpf_cnpj" readonly="1" />
+                <field name="split_razao_social" readonly="1" />
+                <field name="split_cpf_vinculado" readonly="1" />
+            </list>
+        </field>
+    </record>
+    <record id="split_partner_sem_email_action" model="ir.actions.act_window">
+        <field name="name">Sem solicitação de nota por e-mail</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="split_partner_sem_email_view_list" />
+        <field name="domain">[('split_cadastro_financeiro', '=', True)]</field>
+        <field name="context">{'search_default_sem_email': 1}</field>
+    </record>
+    <record id="split_partner_sem_email_search" model="ir.ui.view">
+        <field name="name">res.partner.search.sem.email</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter" />
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter
+                    name="sem_email"
+                    string="Sem solicitação de nota por e-mail"
+                    domain="[('split_sem_email_folha', '=', True)]"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem
+        id="split_menu_folha"
+        name="Equipe Folha"
+        parent="account.menu_finance_payables"
+        action="split_folha_linha_action"
+        sequence="3"
+        groups="split_financeiro.group_folha_liberar,split_financeiro.group_folha_financeiro,base.group_system"
+    />
+    <menuitem
+        id="split_menu_folha_meses"
+        name="Equipe Folha - meses"
+        parent="account.menu_finance_payables"
+        action="split_folha_mes_action"
+        sequence="4"
+        groups="split_financeiro.group_folha_liberar,split_financeiro.group_folha_financeiro,base.group_system"
+    />
+    <menuitem
+        id="split_menu_sem_email"
+        name="Sem solicitação de nota por e-mail"
+        parent="split_menu_raiz"
+        action="split_partner_sem_email_action"
+        sequence="25"
+        groups="base.group_system"
+    />
+
+    <record id="split_folha_envio_view_form" model="ir.ui.view">
+        <field name="name">split.folha.envio.form</field>
+        <field name="model">split.folha.envio</field>
+        <field name="arch" type="xml">
+            <form string="Solicitação de nota fiscal">
+                <field name="resultado" nolabel="1" />
+                <footer>
+                    <button string="Fechar" special="cancel" class="btn-primary" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <record id="split_bigquery_config_principal" model="split.bigquery.config">
+        <field name="name">Integração BigQuery</field>
+    </record>
+    <record id="split_bigquery_estado_principal" model="split.bigquery.estado" />
+</odoo>

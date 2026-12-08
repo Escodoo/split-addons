@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="split_analytic_account_view_form" model="ir.ui.view">
+        <field name="name">account.analytic.account.form.split</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_account_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Site Split (t_budgets)" name="split_site">
+                    <group>
+                        <field name="split_fora_site" />
+                        <field name="split_natureza" />
+                        <field name="split_tipo" />
+                        <field name="split_situacao" />
+                        <field name="split_empresa" />
+                        <field name="split_planilha" invisible="1" />
+                    </group>
+                    <group>
+                        <field name="split_budget_geral" />
+                        <field name="split_unid_negocio" />
+                        <field name="split_projeto" />
+                    </group>
+                    <field
+                        name="split_emails_acesso"
+                        colspan="2"
+                        placeholder="email1@splitstudio.tv, email2@splitstudio.tv"
+                    />
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="split_analytic_account_view_list" model="ir.ui.view">
+        <field name="name">account.analytic.account.list.split</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_account_list" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="split_natureza" optional="show" />
+                <field name="split_fora_site" optional="hide" />
+                <field name="split_tipo" optional="hide" />
+                <field name="split_budget_geral" optional="show" />
+                <field name="split_unid_negocio" optional="hide" />
+                <field name="split_empresa" optional="hide" />
+                <field name="split_situacao" optional="hide" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

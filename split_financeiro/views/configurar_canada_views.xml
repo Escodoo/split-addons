@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="split_canada_setup_view_form" model="ir.ui.view">
+        <field name="name">split.canada.setup.form</field>
+        <field name="model">split.canada.setup</field>
+        <field name="arch" type="xml">
+            <form string="Configurar Split Canada">
+                <group invisible="resultado">
+                    <field name="company_id" options="{'no_create': True}" />
+                </group>
+                <p class="text-muted" invisible="resultado">
+                    Cria as contas (com código GIFI), marca o GIFI nas contas do pacote do Canadá,
+                    deixa obsoletas as contas genéricas sem uso e cria os diários da Desjardins
+                    e da Wise. Pode rodar de novo sem duplicar nada.
+                </p>
+                <field name="resultado" invisible="not resultado" nolabel="1" />
+                <footer>
+                    <button
+                        name="action_configurar"
+                        type="object"
+                        string="Configurar"
+                        class="btn-primary"
+                        invisible="resultado"
+                    />
+                    <button string="Fechar" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="split_canada_setup_action" model="ir.actions.act_window">
+        <field name="name">Configurar Split Canada</field>
+        <field name="res_model">split.canada.setup</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="split_menu_canada_setup"
+        name="Configurar Split Canada"
+        parent="split_menu_raiz"
+        action="split_canada_setup_action"
+        sequence="80"
+        groups="base.group_system"
+    />
+    <record id="split_res_company_view_form_canada" model="ir.ui.view">
+        <field name="name">res.company.form.split.canada</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='vat']" position="after">
+                <field name="split_qst" />
+            </xpath>
+            <xpath expr="//field[@name='currency_id']" position="after">
+                <field name="split_idioma_fatura" />
+            </xpath>
+        </field>
+    </record>
+</odoo>
