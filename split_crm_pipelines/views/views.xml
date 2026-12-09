@@ -1,0 +1,793 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Telas da Split no CRM e em Projetos. As condições usam x_split_pipeline (eventos, intake, servicos, pi), não o id da equipe. -->
+<odoo>
+    <record id="view_lead_form_split" model="ir.ui.view">
+        <field name="name">split.crm.lead.form.intake.limpo</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form" />
+        <field name="mode">extension</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//sheet" position="inside">
+                    <field name="x_split_pipeline" invisible="1" />
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='street']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >show_l10n_br == False or x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='legal_name']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >show_l10n_br == False or x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='vat']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >show_l10n_br == False or x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='vat_formatted_cnpj']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >show_l10n_br == False or x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='l10n_br_ie_code']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >show_l10n_br == False or x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='l10n_br_im_code']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >show_l10n_br == False or x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='l10n_br_isuf_code']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >show_l10n_br == False or x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/label[@for='street']"
+                    position="attributes"
+                >
+                    <attribute name="invisible">x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/div[hasclass('o_address_format')]"
+                    position="replace"
+                >
+                    <div
+                        invisible="x_split_pipeline == 'intake'"
+                        class="o_split_intake_addr"
+                    >$0</div>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='website']"
+                    position="after"
+                >
+                    <field name="country_id" invisible="x_split_pipeline != 'intake'" />
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_info']/field[@name='l10n_br_rg_code']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >show_l10n_br == False or x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_info']/label[@for='phone_group_lead_info']"
+                    position="attributes"
+                >
+                    <attribute name="invisible">x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_info']/label[@for='phone_group_lead_info']/following-sibling::div[1]"
+                    position="attributes"
+                >
+                    <attribute name="invisible">x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_info']/label[@for='contact_name']"
+                    position="attributes"
+                >
+                    <attribute name="string">Nome e sobrenome</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_info']/div/field[@name='title']"
+                    position="attributes"
+                >
+                    <attribute name="invisible">x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_info']/field[@name='name_surname']"
+                    position="attributes"
+                >
+                    <attribute name="invisible">x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='partner_id']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="help"
+                    >Contato que já está cadastrado no app Contatos (empresa ou pessoa). No lead costuma ficar vazio: é preenchido na conversão em oportunidade.</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='partner_name']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="help"
+                    >Nome da empresa em texto livre, enquanto ela ainda não está nos Contatos. Na conversão, é daqui que o Odoo tira o nome para cadastrar a empresa.</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_info']/div/field[@name='contact_name']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="help"
+                    >Pessoa que falou com a Split, em texto livre. Na conversão, é daqui que o Odoo tira o nome para cadastrar o contato.</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[@name='internal_notes']" position="before">
+                    <page
+                        name="split_propostas"
+                        string="Propostas"
+                        invisible="x_split_pipeline != 'intake' and not x_proposta_ids"
+                    >
+                        <field name="x_proposta_ids" nolabel="1">
+                            <list editable="bottom">
+                                <field name="x_sequence" widget="handle" />
+                                <field
+                                    name="x_name"
+                                    string="Versão"
+                                    placeholder="ex.: v1, v2 revisada"
+                                />
+                                <field name="x_date" string="Data de envio" />
+                                <field name="x_link" string="Link" widget="url" />
+                            </list>
+                        </field>
+                    </page>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='partner_id']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >(not is_partner_visible and x_split_pipeline != 'eventos') or (x_split_pipeline == 'intake' and partner_name and not partner_id)</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='partner_id']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="context"
+                    >{'default_name': (x_split_pipeline == 'eventos' and partner_name) or contact_name, 'default_is_company': x_split_pipeline == 'eventos' and not not partner_name, 'default_title': x_split_pipeline != 'eventos' and title or False, 'default_street': street, 'default_street2': street2, 'default_city': city, 'default_state_id': state_id, 'default_zip': zip, 'default_country_id': country_id, 'default_function': x_split_pipeline != 'eventos' and function or False, 'default_phone': x_split_pipeline != 'eventos' and phone or False, 'default_mobile': x_split_pipeline != 'eventos' and mobile or False, 'default_email': x_split_pipeline != 'eventos' and email_from or False, 'default_user_id': user_id, 'default_team_id': team_id, 'default_website': website, 'default_lang': lang_code, 'show_vat': True}</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='partner_name']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >x_split_pipeline == 'intake' and partner_id</attribute>
+                </xpath>
+                <xpath expr="//div[hasclass('oe_title')]/h1" position="attributes">
+                    <attribute
+                        name="class"
+                        add="d-flex align-items-center gap-3"
+                        separator=" "
+                    />
+                </xpath>
+                <xpath
+                    expr="//div[hasclass('oe_title')]/h1/field[@name='name']"
+                    position="attributes"
+                >
+                    <attribute name="class" add="flex-grow-1" separator=" " />
+                </xpath>
+                <xpath
+                    expr="//div[hasclass('oe_title')]/h1/field[@name='name']"
+                    position="after"
+                >
+                    <field
+                        name="priority"
+                        widget="priority"
+                        invisible="x_split_pipeline != 'intake' or type == 'opportunity'"
+                    />
+                </xpath>
+                <xpath expr="//div[hasclass('oe_title')]/h2" position="attributes">
+                    <attribute
+                        name="invisible"
+                    >x_split_pipeline in ('eventos', 'intake') and type == 'lead'</attribute>
+                </xpath>
+                <xpath expr="//div[hasclass('oe_title')]" position="after">
+                    <group
+                        name="split_intake_top"
+                        invisible="x_split_pipeline != 'intake' or type == 'opportunity'"
+                    >
+                        <group>
+                            <field
+                                name="tag_ids"
+                                widget="many2many_tags"
+                                options="{'color_field': 'color', 'no_create_edit': True}"
+                            />
+                        </group>
+                        <group>
+                            <field name="user_id" widget="many2one_avatar_user" />
+                        </group>
+                    </group>
+                </xpath>
+                <xpath expr="//group[@name='split_intake_top']" position="after">
+                    <xpath expr="//field[@name='lead_properties']/.." position="move" />
+                </xpath>
+                <xpath
+                    expr="//group[field[@name='team_id']]/field[@name='user_id']"
+                    position="attributes"
+                >
+                    <attribute name="invisible">x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath expr="//group[@name='lead_priority']" position="attributes">
+                    <attribute
+                        name="invisible"
+                    >type == 'opportunity' or x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath expr="//field[@name='lead_properties']/.." position="after">
+                    <div
+                        name="split_intake_spacer"
+                        style="height: 32px;"
+                        invisible="x_split_pipeline != 'intake' or type == 'opportunity'"
+                    />
+                </xpath>
+                <xpath
+                    expr="//group[field[@name='team_id']][not(@name)]"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >type == 'opportunity' or x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath expr="//group[group[@name='lead_partner']]" position="after">
+                    <div
+                        name="split_intake_spacer2"
+                        style="height: 64px;"
+                        invisible="x_split_pipeline != 'intake' or type == 'opportunity'"
+                    />
+                    <group
+                        name="split_intake_team"
+                        invisible="x_split_pipeline != 'intake' or type == 'opportunity'"
+                    >
+                        <group>
+                            <field name="team_id" />
+                        </group>
+                        <group />
+                    </group>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='street']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >show_l10n_br == False or x_split_pipeline in ('eventos', 'intake')</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/label[@for='street']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >x_split_pipeline in ('eventos', 'intake')</attribute>
+                </xpath>
+                <xpath
+                    expr="//div[hasclass('o_split_intake_addr')]"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >x_split_pipeline in ('eventos', 'intake')</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='country_id']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >x_split_pipeline not in ('eventos', 'intake')</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='legal_name']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >show_l10n_br == False or x_split_pipeline in ('eventos', 'intake')</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='vat']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >show_l10n_br == False or x_split_pipeline in ('eventos', 'intake')</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='vat_formatted_cnpj']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >show_l10n_br == False or x_split_pipeline in ('eventos', 'intake')</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='l10n_br_ie_code']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >show_l10n_br == False or x_split_pipeline in ('eventos', 'intake')</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='l10n_br_im_code']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >show_l10n_br == False or x_split_pipeline in ('eventos', 'intake')</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_partner']/field[@name='l10n_br_isuf_code']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >show_l10n_br == False or x_split_pipeline in ('eventos', 'intake')</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_info']/field[@name='name_surname']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >x_split_pipeline in ('eventos', 'intake')</attribute>
+                </xpath>
+                <xpath
+                    expr="//group[@name='lead_info']/field[@name='l10n_br_rg_code']"
+                    position="attributes"
+                >
+                    <attribute
+                        name="invisible"
+                    >show_l10n_br == False or x_split_pipeline in ('eventos', 'intake')</attribute>
+                </xpath>
+                <xpath expr="//page[@name='split_propostas']" position="attributes">
+                    <attribute
+                        name="invisible"
+                    >x_split_pipeline != 'servicos' and not x_proposta_ids</attribute>
+                </xpath>
+            </data>
+        </field>
+    </record>
+    <record id="view_lead_quick_create_intake" model="ir.ui.view">
+        <field name="name">split.crm.lead.quickcreate.intake</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.quick_create_opportunity_form" />
+        <field name="mode">extension</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//field[@name='team_id']" position="after">
+                    <field name="x_split_pipeline" invisible="1" />
+                </xpath>
+                <xpath expr="//field[@name='partner_id']" position="attributes">
+                    <attribute name="invisible">x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath expr="//field[@name='name']" position="attributes">
+                    <attribute name="invisible">x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath expr="//field[@name='name']" position="after">
+                    <field
+                        name="name"
+                        string="Projeto"
+                        placeholder="Nome do projeto"
+                        invisible="x_split_pipeline != 'intake'"
+                    />
+                    <field
+                        name="partner_id"
+                        string="Empresa"
+                        placeholder="Buscar ou criar empresa..."
+                        domain="[('is_company', '=', True)]"
+                        context="{'default_is_company': True}"
+                        invisible="x_split_pipeline != 'intake'"
+                    />
+                    <field
+                        name="contact_name"
+                        string="Nome e sobrenome"
+                        invisible="x_split_pipeline != 'intake'"
+                    />
+                </xpath>
+                <xpath expr="//field[@name='phone']" position="attributes">
+                    <attribute name="invisible">x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath expr="//field[@name='phone']" position="after">
+                    <field
+                        name="mobile"
+                        string="Telefone"
+                        invisible="x_split_pipeline != 'intake'"
+                    />
+                </xpath>
+                <xpath expr="//label[@for='expected_revenue']" position="attributes">
+                    <attribute name="invisible">x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath
+                    expr="//label[@for='expected_revenue']/following-sibling::div[1]"
+                    position="attributes"
+                >
+                    <attribute name="invisible">x_split_pipeline == 'intake'</attribute>
+                </xpath>
+                <xpath
+                    expr="//label[@for='expected_revenue']/following-sibling::div[1]"
+                    position="after"
+                >
+                    <field
+                        name="priority"
+                        widget="priority"
+                        string="Prioridade"
+                        invisible="x_split_pipeline != 'intake'"
+                    />
+                </xpath>
+            </data>
+        </field>
+    </record>
+    <record id="view_lead_mudar_status_botao" model="ir.ui.view">
+        <field name="name">split.crm.lead.mudar.status.botao</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form" />
+        <field name="mode">extension</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//header/field[@name='stage_id']" position="before">
+                    <button
+                        name="%(split_crm_pipelines.action_mudar_status)d"
+                        string="Mudar status"
+                        type="action"
+                        invisible="type != 'lead' or not active"
+                    />
+                </xpath>
+            </data>
+        </field>
+    </record>
+    <record id="view_lead_form_scout" model="ir.ui.view">
+        <field name="name">split.crm.lead.form.scout</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form" />
+        <field name="mode">extension</field>
+        <field name="priority">97</field>
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//sheet" position="inside">
+                    <field name="x_split_pipeline" invisible="1" />
+                </xpath>
+                <xpath expr="//notebook/page[1]" position="before">
+                    <page
+                        name="split_scout"
+                        string="🔎 SCOUT"
+                        invisible="x_split_pipeline != 'eventos'"
+                    >
+                        <group>
+                            <group string="Linha da planilha">
+                                <field name="x_scout_id" />
+                                <field name="x_scout_rodada" />
+                                <field name="x_scout_segmento" />
+                                <field name="x_scout_perfil" widget="url" />
+                                <field name="x_scout_corte" />
+                                <field name="x_scout_tier" />
+                            </group>
+                            <group string="Notas (0 a 2, com o porquê)">
+                                <field name="x_scout_encaixe" />
+                                <field name="x_scout_momento" />
+                                <field name="x_scout_pessoa" />
+                                <field name="x_scout_acesso" />
+                                <field name="x_scout_acao" />
+                            </group>
+                        </group>
+                        <separator string="Análise" />
+                        <field
+                            name="x_scout_analise"
+                            nolabel="1"
+                            placeholder="Histórico, o que buscam, o que buscamos, BANT, Approach e resultado."
+                        />
+                        <separator string="Fontes" />
+                        <field
+                            name="x_scout_fontes"
+                            nolabel="1"
+                            placeholder="Links de onde cada fato foi tirado."
+                        />
+                        <group string="Leitura do RE">
+                            <field name="x_scout_analise_ste" />
+                            <field name="x_scout_avaliacao" />
+                        </group>
+                    </page>
+                </xpath>
+            </data>
+        </field>
+    </record>
+    <record id="view_lead_form_projeto" model="ir.ui.view">
+        <field name="name">split.crm.lead.form.projeto</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form" />
+        <field name="mode">extension</field>
+        <field name="priority">98</field>
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//sheet" position="inside">
+                    <field name="x_split_pipeline" invisible="1" />
+                </xpath>
+                <xpath expr="//header" position="inside">
+                    <field name="x_project_id" invisible="1" />
+                    <button
+                        name="%(split_crm_pipelines.action_fechar_trabalho_abrir)d"
+                        type="action"
+                        string="🏁 Fechar trabalho"
+                        class="btn-primary"
+                        invisible="x_split_pipeline != 'servicos' or x_project_id or not active or type != 'opportunity'"
+                    />
+                </xpath>
+                <xpath expr="//notebook/page[1]" position="before">
+                    <page
+                        name="split_projeto"
+                        string="🎬 Projeto"
+                        invisible="x_split_pipeline != 'servicos'"
+                    >
+                        <group>
+                            <group string="Nome oficial">
+                                <field name="x_codigo" readonly="1" class="fw-bold" />
+                                <field name="x_ano" placeholder="2026" />
+                                <field name="x_cliente_aprova_id" />
+                                <field
+                                    name="x_aprova_sigla"
+                                    invisible="not x_cliente_aprova_id"
+                                />
+                                <field name="x_cliente_paga_id" />
+                                <field
+                                    name="x_paga_sigla"
+                                    invisible="not x_cliente_paga_id"
+                                />
+                                <field name="x_projeto_sigla" />
+                                <field name="x_objeto" />
+                                <field name="x_numero_objeto" />
+                                <field name="x_nome_fora_padrao" />
+                                <field
+                                    name="x_nome_manual"
+                                    invisible="not x_nome_fora_padrao"
+                                />
+                            </group>
+                            <group string="Projeto e valor">
+                                <field name="x_projeto_nome" />
+                                <field name="x_moeda" placeholder="BRL" />
+                                <field name="x_valor_total" />
+                                <field
+                                    name="x_project_id"
+                                    readonly="1"
+                                    invisible="not x_project_id"
+                                />
+                            </group>
+                        </group>
+                    </page>
+                </xpath>
+            </data>
+        </field>
+    </record>
+    <record id="view_lead_mudar_status_dialog" model="ir.ui.view">
+        <field name="name">split.crm.lead.mudar.status.dialog</field>
+        <field name="model">crm.lead</field>
+        <field name="mode">primary</field>
+        <field name="priority">999</field>
+        <field name="arch" type="xml">
+            <form string="Mudar status">
+                <sheet>
+                    <field name="team_id" invisible="1" />
+                    <field name="active" invisible="1" />
+                    <group>
+                        <field name="name" string="Lead" readonly="1" />
+                        <field
+                            name="stage_id"
+                            string="Status"
+                            widget="radio"
+                            domain="['|', ('team_id', '=', team_id), ('team_id', '=', False)]"
+                        />
+                    </group>
+                </sheet>
+                <footer>
+                    <button string="Salvar" special="save" class="btn-primary" />
+                    <button string="Cancelar" special="cancel" class="btn-secondary" />
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_lead_fechar_trabalho" model="ir.ui.view">
+        <field name="name">split.crm.lead.fechar.trabalho</field>
+        <field name="model">crm.lead</field>
+        <field name="mode">primary</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Fechar trabalho">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1" />
+                        </h1>
+                    </div>
+                    <p
+                        class="text-muted"
+                    >Confira os dados. Ao confirmar, o card vai para 🏁 trabalho fechado e o projeto nasce em Projetos com o nome oficial abaixo.</p>
+                    <group>
+                        <group string="Nome oficial">
+                            <field name="x_codigo" readonly="1" class="fw-bold" />
+                            <field name="x_ano" required="1" placeholder="2026" />
+                            <field name="x_cliente_aprova_id" required="1" />
+                            <field
+                                name="x_aprova_sigla"
+                                required="1"
+                                invisible="not x_cliente_aprova_id"
+                            />
+                            <field name="x_cliente_paga_id" required="1" />
+                            <field
+                                name="x_paga_sigla"
+                                required="1"
+                                invisible="not x_cliente_paga_id"
+                            />
+                            <field
+                                name="x_projeto_sigla"
+                                required="not x_nome_fora_padrao"
+                            />
+                            <field name="x_objeto" required="not x_nome_fora_padrao" />
+                            <field
+                                name="x_numero_objeto"
+                                required="not x_nome_fora_padrao"
+                            />
+                            <field name="x_nome_fora_padrao" />
+                            <field
+                                name="x_nome_manual"
+                                invisible="not x_nome_fora_padrao"
+                                required="x_nome_fora_padrao"
+                            />
+                        </group>
+                        <group string="Projeto e valor">
+                            <field
+                                name="partner_id"
+                                string="Contato vinculado"
+                                required="1"
+                            />
+                            <field name="x_projeto_nome" required="1" />
+                            <field name="x_moeda" placeholder="BRL" />
+                            <field name="x_valor_total" required="1" />
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button
+                        name="%(split_crm_pipelines.action_fechar_trabalho_confirmar)d"
+                        type="action"
+                        string="Confirmar e criar projeto"
+                        class="btn-primary"
+                    />
+                    <button special="cancel" string="Cancelar" />
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_project_form_unificacao" model="ir.ui.view">
+        <field name="name">split.project.form.unificacao</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project" />
+        <field name="mode">extension</field>
+        <field name="priority">98</field>
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//div[hasclass('oe_title')]" position="after">
+                    <field name="x_lead_id" invisible="1" />
+                    <group
+                        name="split_nome_oficial"
+                        string="NOME OFICIAL"
+                        invisible="not x_lead_id"
+                    >
+                        <group>
+                            <field name="x_codigo" readonly="1" class="fw-bold" />
+                            <field name="x_ano" />
+                            <field name="x_cliente_aprova_id" />
+                            <field
+                                name="x_aprova_sigla"
+                                invisible="not x_cliente_aprova_id"
+                            />
+                            <field name="x_cliente_paga_id" />
+                            <field
+                                name="x_paga_sigla"
+                                invisible="not x_cliente_paga_id"
+                            />
+                        </group>
+                        <group>
+                            <field name="x_projeto_sigla" />
+                            <field name="x_objeto" />
+                            <field name="x_numero_objeto" />
+                            <field name="x_nome_fora_padrao" />
+                            <field
+                                name="x_nome_manual"
+                                invisible="not x_nome_fora_padrao"
+                            />
+                            <field name="x_projeto_nome" />
+                        </group>
+                    </group>
+                </xpath>
+                <xpath expr="//field[@name='date_start']" position="attributes">
+                    <attribute name="string">Início e fim (previsão)</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[@name='description']" position="before">
+                    <page
+                        name="split_comercial"
+                        string="💰 Comercial"
+                        invisible="not x_lead_id"
+                    >
+                        <group>
+                            <group>
+                                <field name="x_moeda" placeholder="BRL" />
+                                <field name="x_valor_total" />
+                                <field name="x_chances" readonly="1" />
+                            </group>
+                            <group>
+                                <field name="x_lead_id" readonly="1" />
+                            </group>
+                        </group>
+                    </page>
+                    <page name="split_contrato" string="📑 Contrato e parcelas">
+                        <group>
+                            <group>
+                                <field name="x_perfil" />
+                                <field name="x_classificacao" />
+                                <field name="x_data_encerramento" />
+                            </group>
+                            <group>
+                                <field name="x_link_contrato" widget="url" />
+                                <field name="x_link_greenlight" widget="url" />
+                                <field name="x_qtd_parcelas" />
+                            </group>
+                        </group>
+                        <field name="x_parcela_ids">
+                            <list editable="bottom">
+                                <field name="x_sequence" widget="handle" />
+                                <field
+                                    name="x_name"
+                                    placeholder="ex.: 1ª parcela, assinatura"
+                                />
+                                <field name="x_valor" />
+                                <field name="x_vencimento" />
+                            </list>
+                        </field>
+                    </page>
+                </xpath>
+            </data>
+        </field>
+    </record>
+</odoo>

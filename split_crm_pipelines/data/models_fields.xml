@@ -1,0 +1,1386 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Campos e modelos da Split. Os nomes (x_...) são os mesmos do staging free, para a base manter os dados. -->
+<odoo>
+    <!-- Modelos novos -->
+    <record id="model_x_split_parcela" model="ir.model">
+        <field name="name">Parcela do projeto</field>
+        <field name="model">x_split_parcela</field>
+        <field name="state">manual</field>
+        <field name="field_id" eval="[]" />
+    </record>
+    <record id="model_x_split_proposta" model="ir.model">
+        <field name="name">Proposta</field>
+        <field name="model">x_split_proposta</field>
+        <field name="state">manual</field>
+        <field name="field_id" eval="[]" />
+    </record>
+
+    <!-- Campos dos modelos novos -->
+    <record id="field_x_split_proposta__x_name" model="ir.model.fields">
+        <field name="name">x_name</field>
+        <field name="model_id" ref="split_crm_pipelines.model_x_split_proposta" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Versão</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="field_x_split_proposta__x_sequence" model="ir.model.fields">
+        <field name="name">x_sequence</field>
+        <field name="model_id" ref="split_crm_pipelines.model_x_split_proposta" />
+        <field name="state">manual</field>
+        <field name="ttype">integer</field>
+        <field name="field_description">Sequência</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="field_x_split_proposta__x_date" model="ir.model.fields">
+        <field name="name">x_date</field>
+        <field name="model_id" ref="split_crm_pipelines.model_x_split_proposta" />
+        <field name="state">manual</field>
+        <field name="ttype">date</field>
+        <field name="field_description">Data de envio</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="field_x_split_proposta__x_link" model="ir.model.fields">
+        <field name="name">x_link</field>
+        <field name="model_id" ref="split_crm_pipelines.model_x_split_proposta" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Link</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="field_x_split_proposta__x_lead_id" model="ir.model.fields">
+        <field name="name">x_lead_id</field>
+        <field name="model_id" ref="split_crm_pipelines.model_x_split_proposta" />
+        <field name="state">manual</field>
+        <field name="ttype">many2one</field>
+        <field name="field_description">Lead</field>
+        <field name="relation">crm.lead</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+        <field name="required" eval="True" />
+        <field name="on_delete">cascade</field>
+    </record>
+    <record id="field_x_split_parcela__x_name" model="ir.model.fields">
+        <field name="name">x_name</field>
+        <field name="model_id" ref="split_crm_pipelines.model_x_split_parcela" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Parcela</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="field_x_split_parcela__x_sequence" model="ir.model.fields">
+        <field name="name">x_sequence</field>
+        <field name="model_id" ref="split_crm_pipelines.model_x_split_parcela" />
+        <field name="state">manual</field>
+        <field name="ttype">integer</field>
+        <field name="field_description">Sequência</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="field_x_split_parcela__x_valor" model="ir.model.fields">
+        <field name="name">x_valor</field>
+        <field name="model_id" ref="split_crm_pipelines.model_x_split_parcela" />
+        <field name="state">manual</field>
+        <field name="ttype">float</field>
+        <field name="field_description">Valor</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="field_x_split_parcela__x_vencimento" model="ir.model.fields">
+        <field name="name">x_vencimento</field>
+        <field name="model_id" ref="split_crm_pipelines.model_x_split_parcela" />
+        <field name="state">manual</field>
+        <field name="ttype">date</field>
+        <field name="field_description">Vencimento</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="field_x_split_parcela__x_project_id" model="ir.model.fields">
+        <field name="name">x_project_id</field>
+        <field name="model_id" ref="split_crm_pipelines.model_x_split_parcela" />
+        <field name="state">manual</field>
+        <field name="ttype">many2one</field>
+        <field name="field_description">Projeto</field>
+        <field name="relation">project.project</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+        <field name="required" eval="True" />
+        <field name="on_delete">cascade</field>
+    </record>
+
+    <!-- Ordem das listas (depois que os campos existem) -->
+    <function model="ir.model" name="write">
+        <value eval="[ref('model_x_split_parcela')]" />
+        <value eval="{'order': 'x_sequence, id'}" />
+    </function>
+    <function model="ir.model" name="write">
+        <value eval="[ref('model_x_split_proposta')]" />
+        <value eval="{'order': 'x_sequence, id'}" />
+    </function>
+
+    <!-- Acesso aos modelos novos -->
+    <record id="access_x_split_parcela_user" model="ir.model.access">
+        <field name="name">x_split_parcela usuários</field>
+        <field name="model_id" ref="split_crm_pipelines.model_x_split_parcela" />
+        <field name="group_id" ref="base.group_user" />
+        <field name="perm_read" eval="True" />
+        <field name="perm_write" eval="True" />
+        <field name="perm_create" eval="True" />
+        <field name="perm_unlink" eval="True" />
+    </record>
+    <record id="access_x_split_proposta_manager" model="ir.model.access">
+        <field name="name">x_split_proposta gerente</field>
+        <field name="model_id" ref="split_crm_pipelines.model_x_split_proposta" />
+        <field name="group_id" ref="sales_team.group_sale_manager" />
+        <field name="perm_read" eval="True" />
+        <field name="perm_write" eval="True" />
+        <field name="perm_create" eval="True" />
+        <field name="perm_unlink" eval="True" />
+    </record>
+    <record id="access_x_split_proposta_salesman" model="ir.model.access">
+        <field name="name">x_split_proposta vendas</field>
+        <field name="model_id" ref="split_crm_pipelines.model_x_split_proposta" />
+        <field name="group_id" ref="sales_team.group_sale_salesman" />
+        <field name="perm_read" eval="True" />
+        <field name="perm_write" eval="True" />
+        <field name="perm_create" eval="True" />
+        <field name="perm_unlink" eval="True" />
+    </record>
+
+    <!-- Códigos de pipeline e de etapa (substituem os ids fixos) -->
+    <record id="field_crm_team__x_split_pipeline" model="ir.model.fields">
+        <field name="name">x_split_pipeline</field>
+        <field name="model_id" ref="sales_team.model_crm_team" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Código da pipeline (Split)</field>
+        <field
+            name="help"
+        >eventos, intake, servicos ou pi. As telas e automações da Split usam este código em vez do id da equipe.</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="field_crm_lead__x_split_pipeline" model="ir.model.fields">
+        <field name="name">x_split_pipeline</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Código da pipeline</field>
+        <field name="related">team_id.x_split_pipeline</field>
+        <field name="readonly" eval="True" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_crm_stage__x_split_cria_projeto" model="ir.model.fields">
+        <field name="name">x_split_cria_projeto</field>
+        <field name="model_id" ref="crm.model_crm_stage" />
+        <field name="state">manual</field>
+        <field name="ttype">boolean</field>
+        <field name="field_description">Cria projeto ao entrar</field>
+        <field
+            name="help"
+        >Ao entrar nesta etapa, o card é conferido e vira projeto em Projetos (automação da Split).</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+
+    <!-- Contato: sigla do cliente -->
+    <record id="field_res_partner__x_sigla" model="ir.model.fields">
+        <field name="name">x_sigla</field>
+        <field name="model_id" ref="base.model_res_partner" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Sigla</field>
+        <field
+            name="help"
+        >Sigla curta usada no nome oficial dos projetos (ex.: WRNR, SPLIT).</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+
+    <!-- Card do CRM -->
+    <record id="field_crm_lead__x_proposta_ids" model="ir.model.fields">
+        <field name="name">x_proposta_ids</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">one2many</field>
+        <field name="field_description">Propostas</field>
+        <field name="relation">x_split_proposta</field>
+        <field name="relation_field">x_lead_id</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_crm_lead__x_ano" model="ir.model.fields">
+        <field name="name">x_ano</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Ano</field>
+        <field
+            name="help"
+        >Ano com 4 dígitos. Entra com 2 dígitos no nome oficial.</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="field_crm_lead__x_cliente_aprova_id" model="ir.model.fields">
+        <field name="name">x_cliente_aprova_id</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">many2one</field>
+        <field name="field_description">Cliente que aprova</field>
+        <field name="relation">res.partner</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+        <field name="on_delete">restrict</field>
+    </record>
+    <record id="field_crm_lead__x_cliente_paga_id" model="ir.model.fields">
+        <field name="name">x_cliente_paga_id</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">many2one</field>
+        <field name="field_description">Cliente que paga</field>
+        <field
+            name="help"
+        >Pode ser diferente de quem aprova (ex.: o financiador). Os dois são stakeholders.</field>
+        <field name="relation">res.partner</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+        <field name="on_delete">restrict</field>
+    </record>
+    <record id="field_crm_lead__x_projeto_nome" model="ir.model.fields">
+        <field name="name">x_projeto_nome</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Nome completo do projeto</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="field_crm_lead__x_projeto_sigla" model="ir.model.fields">
+        <field name="name">x_projeto_sigla</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Projeto (sigla)</field>
+        <field
+            name="help"
+        >Sigla do projeto que entra no nome oficial (ex.: WEEBOOM).</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="field_crm_lead__x_objeto" model="ir.model.fields">
+        <field name="name">x_objeto</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">selection</field>
+        <field name="field_description">Objeto</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="selection__crm_lead__x_objeto__anima" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">anima</field>
+        <field name="name">ANIMA</field>
+        <field name="sequence">0</field>
+    </record>
+    <record id="selection__crm_lead__x_objeto__clipe" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">clipe</field>
+        <field name="name">CLIPE</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection__crm_lead__x_objeto__curta" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">curta</field>
+        <field name="name">CURTA</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="selection__crm_lead__x_objeto__eps" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">eps</field>
+        <field name="name">EPS</field>
+        <field name="sequence">3</field>
+    </record>
+    <record
+        id="selection__crm_lead__x_objeto__especial"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">especial</field>
+        <field name="name">ESPECIAL</field>
+        <field name="sequence">4</field>
+    </record>
+    <record id="selection__crm_lead__x_objeto__filme" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">filme</field>
+        <field name="name">FILME</field>
+        <field name="sequence">5</field>
+    </record>
+    <record id="selection__crm_lead__x_objeto__game" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">game</field>
+        <field name="name">GAME</field>
+        <field name="sequence">6</field>
+    </record>
+    <record
+        id="selection__crm_lead__x_objeto__localiz"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">localiz</field>
+        <field name="name">LOCALIZ</field>
+        <field name="sequence">7</field>
+    </record>
+    <record
+        id="selection__crm_lead__x_objeto__master"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">master</field>
+        <field name="name">MASTER</field>
+        <field name="sequence">8</field>
+    </record>
+    <record id="selection__crm_lead__x_objeto__media" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">media</field>
+        <field name="name">MEDIA</field>
+        <field name="sequence">9</field>
+    </record>
+    <record id="selection__crm_lead__x_objeto__pack" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">pack</field>
+        <field name="name">PACK</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="selection__crm_lead__x_objeto__promo" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">promo</field>
+        <field name="name">PROMO</field>
+        <field name="sequence">11</field>
+    </record>
+    <record id="selection__crm_lead__x_objeto__serie" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">serie</field>
+        <field name="name">SERIE</field>
+        <field name="sequence">12</field>
+    </record>
+    <record
+        id="selection__crm_lead__x_objeto__serie_game"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">serie_game</field>
+        <field name="name">SERIE_GAME</field>
+        <field name="sequence">13</field>
+    </record>
+    <record id="selection__crm_lead__x_objeto__curso" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">curso</field>
+        <field name="name">CURSO</field>
+        <field name="sequence">14</field>
+    </record>
+    <record id="selection__crm_lead__x_objeto__doc" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">doc</field>
+        <field name="name">DOC</field>
+        <field name="sequence">15</field>
+    </record>
+    <record
+        id="selection__crm_lead__x_objeto__pesquisa"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">pesquisa</field>
+        <field name="name">PESQUISA</field>
+        <field name="sequence">16</field>
+    </record>
+    <record
+        id="selection__crm_lead__x_objeto__teaser"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">teaser</field>
+        <field name="name">TEASER</field>
+        <field name="sequence">17</field>
+    </record>
+    <record
+        id="selection__crm_lead__x_objeto__social"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">social</field>
+        <field name="name">SOCIAL</field>
+        <field name="sequence">18</field>
+    </record>
+    <record
+        id="selection__crm_lead__x_objeto__animatic"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">animatic</field>
+        <field name="name">ANIMATIC</field>
+        <field name="sequence">19</field>
+    </record>
+    <record
+        id="selection__crm_lead__x_objeto__biblia"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">biblia</field>
+        <field name="name">BIBLIA</field>
+        <field name="sequence">20</field>
+    </record>
+    <record
+        id="selection__crm_lead__x_objeto__desenv"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">desenv</field>
+        <field name="name">DESENV</field>
+        <field name="sequence">21</field>
+    </record>
+    <record id="selection__crm_lead__x_objeto__lyric" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">lyric</field>
+        <field name="name">LYRIC</field>
+        <field name="sequence">22</field>
+    </record>
+    <record
+        id="selection__crm_lead__x_objeto__piloto"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">piloto</field>
+        <field name="name">PILOTO</field>
+        <field name="sequence">23</field>
+    </record>
+    <record id="selection__crm_lead__x_objeto__distr" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_crm_lead__x_objeto" />
+        <field name="value">distr</field>
+        <field name="name">DISTR</field>
+        <field name="sequence">24</field>
+    </record>
+    <record id="field_crm_lead__x_numero_objeto" model="ir.model.fields">
+        <field name="name">x_numero_objeto</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Número do objeto</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="field_crm_lead__x_nome_fora_padrao" model="ir.model.fields">
+        <field name="name">x_nome_fora_padrao</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">boolean</field>
+        <field name="field_description">Nome fora do padrão</field>
+        <field
+            name="help"
+        >Marque para digitar o nome oficial à mão, sem a fórmula.</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="field_crm_lead__x_nome_manual" model="ir.model.fields">
+        <field name="name">x_nome_manual</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Nome oficial (manual)</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="field_crm_lead__x_moeda" model="ir.model.fields">
+        <field name="name">x_moeda</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">selection</field>
+        <field name="field_description">Moeda estrangeira</field>
+        <field name="help">Em branco = BRL.</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="selection__crm_lead__x_moeda__usd" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_crm_lead__x_moeda" />
+        <field name="value">usd</field>
+        <field name="name">USD</field>
+        <field name="sequence">0</field>
+    </record>
+    <record id="selection__crm_lead__x_moeda__cad" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_crm_lead__x_moeda" />
+        <field name="value">cad</field>
+        <field name="name">CAD</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="selection__crm_lead__x_moeda__eur" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_crm_lead__x_moeda" />
+        <field name="value">eur</field>
+        <field name="name">EUR</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="field_crm_lead__x_valor_total" model="ir.model.fields">
+        <field name="name">x_valor_total</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">float</field>
+        <field name="field_description">Valor total</field>
+        <field name="help">Na moeda selecionada (em branco = BRL).</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="field_crm_lead__x_project_id" model="ir.model.fields">
+        <field name="name">x_project_id</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">many2one</field>
+        <field name="field_description">Projeto</field>
+        <field name="relation">project.project</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="False" />
+        <field name="on_delete">set null</field>
+    </record>
+    <record id="field_crm_lead__x_scout_id" model="ir.model.fields">
+        <field name="name">x_scout_id</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">ID do scout</field>
+        <field
+            name="help"
+        >Número da linha na planilha do scout. Mesma empresa, mesmo ID.</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_crm_lead__x_scout_rodada" model="ir.model.fields">
+        <field name="name">x_scout_rodada</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Rodada</field>
+        <field name="help">Em que rodada de filtro a empresa entrou.</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_crm_lead__x_scout_segmento" model="ir.model.fields">
+        <field name="name">x_scout_segmento</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Segmento</field>
+        <field
+            name="help"
+        >Da lista de segmentos do tipo de evento (Automação scout v2).</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_crm_lead__x_scout_perfil" model="ir.model.fields">
+        <field name="name">x_scout_perfil</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Perfil na plataforma</field>
+        <field name="help">Link do perfil da pessoa no site do evento.</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_crm_lead__x_scout_corte" model="ir.model.fields">
+        <field name="name">x_scout_corte</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Corte</field>
+        <field name="help">"Passou" ou "Corte sugerido" + motivo em uma linha.</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_crm_lead__x_scout_tier" model="ir.model.fields">
+        <field name="name">x_scout_tier</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">selection</field>
+        <field name="field_description">Tier</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="False" />
+    </record>
+    <record
+        id="selection__crm_lead__x_scout_tier__alto"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_crm_lead__x_scout_tier" />
+        <field name="value">alto</field>
+        <field name="name">Alto</field>
+        <field name="sequence">0</field>
+    </record>
+    <record
+        id="selection__crm_lead__x_scout_tier__medio"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_crm_lead__x_scout_tier" />
+        <field name="value">medio</field>
+        <field name="name">Médio</field>
+        <field name="sequence">1</field>
+    </record>
+    <record
+        id="selection__crm_lead__x_scout_tier__baixo"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_crm_lead__x_scout_tier" />
+        <field name="value">baixo</field>
+        <field name="name">Baixo</field>
+        <field name="sequence">2</field>
+    </record>
+    <record
+        id="selection__crm_lead__x_scout_tier__nop"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_crm_lead__x_scout_tier" />
+        <field name="value">nop</field>
+        <field name="name">Nop</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="field_crm_lead__x_scout_encaixe" model="ir.model.fields">
+        <field name="name">x_scout_encaixe</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Encaixe</field>
+        <field name="help">Nota de 0 a 2 + porquê.</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_crm_lead__x_scout_momento" model="ir.model.fields">
+        <field name="name">x_scout_momento</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Momento</field>
+        <field name="help">Nota de 0 a 2 + porquê.</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_crm_lead__x_scout_pessoa" model="ir.model.fields">
+        <field name="name">x_scout_pessoa</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Pessoa</field>
+        <field name="help">Nota de 0 a 2 + porquê.</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_crm_lead__x_scout_acesso" model="ir.model.fields">
+        <field name="name">x_scout_acesso</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Acesso</field>
+        <field name="help">Nota de 0 a 2 + porquê.</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_crm_lead__x_scout_acao" model="ir.model.fields">
+        <field name="name">x_scout_acao</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">text</field>
+        <field name="field_description">Ação</field>
+        <field name="help">O que fazer, com qual peça e por quem.</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_crm_lead__x_scout_analise" model="ir.model.fields">
+        <field name="name">x_scout_analise</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">html</field>
+        <field name="field_description">Análise do scout</field>
+        <field
+            name="help"
+        >Histórico, o que buscam, o que buscamos, BANT, Approach e resultado.</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_crm_lead__x_scout_fontes" model="ir.model.fields">
+        <field name="name">x_scout_fontes</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">html</field>
+        <field name="field_description">Fontes</field>
+        <field name="help">Onde cada fato foi tirado (links).</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_crm_lead__x_scout_analise_ste" model="ir.model.fields">
+        <field name="name">x_scout_analise_ste</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">text</field>
+        <field name="field_description">Análise STE</field>
+        <field name="help">Leitura do RE sobre a análise.</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_crm_lead__x_scout_avaliacao" model="ir.model.fields">
+        <field name="name">x_scout_avaliacao</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Avaliação</field>
+        <field name="help">Avaliação do RE. Escala a definir.</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_crm_lead__x_aprova_sigla" model="ir.model.fields">
+        <field name="name">x_aprova_sigla</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Sigla de quem aprova</field>
+        <field name="related">x_cliente_aprova_id.x_sigla</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_crm_lead__x_paga_sigla" model="ir.model.fields">
+        <field name="name">x_paga_sigla</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Sigla de quem paga</field>
+        <field name="related">x_cliente_paga_id.x_sigla</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_crm_lead__x_codigo" model="ir.model.fields">
+        <field name="name">x_codigo</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Nome oficial</field>
+        <field
+            name="help"
+        >Ano-Aprova_Paga-Sigla-ObjetoNúmero. Quem aprova e quem paga aparecem uma vez só quando são o mesmo cliente.</field>
+        <field name="compute">for record in self:
+    ano = (record.x_ano or '').strip()
+    a = (record.x_cliente_aprova_id.x_sigla or '').strip().upper()
+    p = (record.x_cliente_paga_id.x_sigla or '').strip().upper()
+    s = (record.x_projeto_sigla or '').strip().upper()
+    o = (record.x_objeto or '').upper()
+    n = (record.x_numero_objeto or '').strip().upper()
+    if record.x_nome_fora_padrao:
+        record['x_codigo'] = (record.x_nome_manual or '').strip() or False
+    elif not (ano and a and p and s and o and n):
+        record['x_codigo'] = False
+    else:
+        cli = a if a == p else a + '_' + p
+        record['x_codigo'] = ano[-2:] + '-' + cli + '-' + s + '-' + o + n</field>
+        <field
+            name="depends"
+        >x_ano,x_cliente_aprova_id.x_sigla,x_cliente_paga_id.x_sigla,x_projeto_sigla,x_objeto,x_numero_objeto,x_nome_fora_padrao,x_nome_manual</field>
+        <field name="readonly" eval="True" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="False" />
+    </record>
+
+    <!-- Projeto -->
+    <record id="field_project_project__x_lead_id" model="ir.model.fields">
+        <field name="name">x_lead_id</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">many2one</field>
+        <field name="field_description">Card de origem (CRM)</field>
+        <field name="relation">crm.lead</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="False" />
+        <field name="on_delete">set null</field>
+    </record>
+    <record id="field_project_project__x_ano" model="ir.model.fields">
+        <field name="name">x_ano</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Ano</field>
+        <field name="related">x_lead_id.x_ano</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_project_project__x_cliente_aprova_id" model="ir.model.fields">
+        <field name="name">x_cliente_aprova_id</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">many2one</field>
+        <field name="field_description">Cliente que aprova</field>
+        <field name="relation">res.partner</field>
+        <field name="related">x_lead_id.x_cliente_aprova_id</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+        <field name="on_delete">set null</field>
+    </record>
+    <record id="field_project_project__x_cliente_paga_id" model="ir.model.fields">
+        <field name="name">x_cliente_paga_id</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">many2one</field>
+        <field name="field_description">Cliente que paga</field>
+        <field name="relation">res.partner</field>
+        <field name="related">x_lead_id.x_cliente_paga_id</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+        <field name="on_delete">set null</field>
+    </record>
+    <record id="field_project_project__x_projeto_nome" model="ir.model.fields">
+        <field name="name">x_projeto_nome</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Nome completo do projeto</field>
+        <field name="related">x_lead_id.x_projeto_nome</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_project_project__x_projeto_sigla" model="ir.model.fields">
+        <field name="name">x_projeto_sigla</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Projeto (sigla)</field>
+        <field name="related">x_lead_id.x_projeto_sigla</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_project_project__x_objeto" model="ir.model.fields">
+        <field name="name">x_objeto</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">selection</field>
+        <field name="field_description">Objeto</field>
+        <field name="related">x_lead_id.x_objeto</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+    </record>
+    <record
+        id="selection__project_project__x_objeto__anima"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">anima</field>
+        <field name="name">ANIMA</field>
+        <field name="sequence">1</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__clipe"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">clipe</field>
+        <field name="name">CLIPE</field>
+        <field name="sequence">2</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__curta"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">curta</field>
+        <field name="name">CURTA</field>
+        <field name="sequence">3</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__eps"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">eps</field>
+        <field name="name">EPS</field>
+        <field name="sequence">4</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__especial"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">especial</field>
+        <field name="name">ESPECIAL</field>
+        <field name="sequence">5</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__filme"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">filme</field>
+        <field name="name">FILME</field>
+        <field name="sequence">6</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__game"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">game</field>
+        <field name="name">GAME</field>
+        <field name="sequence">7</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__localiz"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">localiz</field>
+        <field name="name">LOCALIZ</field>
+        <field name="sequence">8</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__master"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">master</field>
+        <field name="name">MASTER</field>
+        <field name="sequence">9</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__media"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">media</field>
+        <field name="name">MEDIA</field>
+        <field name="sequence">10</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__pack"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">pack</field>
+        <field name="name">PACK</field>
+        <field name="sequence">11</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__promo"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">promo</field>
+        <field name="name">PROMO</field>
+        <field name="sequence">12</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__serie"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">serie</field>
+        <field name="name">SERIE</field>
+        <field name="sequence">13</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__serie_game"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">serie_game</field>
+        <field name="name">SERIE_GAME</field>
+        <field name="sequence">14</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__curso"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">curso</field>
+        <field name="name">CURSO</field>
+        <field name="sequence">15</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__doc"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">doc</field>
+        <field name="name">DOC</field>
+        <field name="sequence">16</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__pesquisa"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">pesquisa</field>
+        <field name="name">PESQUISA</field>
+        <field name="sequence">17</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__teaser"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">teaser</field>
+        <field name="name">TEASER</field>
+        <field name="sequence">18</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__social"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">social</field>
+        <field name="name">SOCIAL</field>
+        <field name="sequence">19</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__animatic"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">animatic</field>
+        <field name="name">ANIMATIC</field>
+        <field name="sequence">20</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__biblia"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">biblia</field>
+        <field name="name">BIBLIA</field>
+        <field name="sequence">21</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__desenv"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">desenv</field>
+        <field name="name">DESENV</field>
+        <field name="sequence">22</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__lyric"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">lyric</field>
+        <field name="name">LYRIC</field>
+        <field name="sequence">23</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__piloto"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">piloto</field>
+        <field name="name">PILOTO</field>
+        <field name="sequence">24</field>
+    </record>
+    <record
+        id="selection__project_project__x_objeto__distr"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_objeto" />
+        <field name="value">distr</field>
+        <field name="name">DISTR</field>
+        <field name="sequence">25</field>
+    </record>
+    <record id="field_project_project__x_numero_objeto" model="ir.model.fields">
+        <field name="name">x_numero_objeto</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Número do objeto</field>
+        <field name="related">x_lead_id.x_numero_objeto</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_project_project__x_nome_fora_padrao" model="ir.model.fields">
+        <field name="name">x_nome_fora_padrao</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">boolean</field>
+        <field name="field_description">Nome fora do padrão</field>
+        <field name="related">x_lead_id.x_nome_fora_padrao</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_project_project__x_nome_manual" model="ir.model.fields">
+        <field name="name">x_nome_manual</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Nome oficial (manual)</field>
+        <field name="related">x_lead_id.x_nome_manual</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_project_project__x_moeda" model="ir.model.fields">
+        <field name="name">x_moeda</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">selection</field>
+        <field name="field_description">Moeda estrangeira</field>
+        <field name="related">x_lead_id.x_moeda</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+    </record>
+    <record
+        id="selection__project_project__x_moeda__usd"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_moeda" />
+        <field name="value">usd</field>
+        <field name="name">USD</field>
+        <field name="sequence">1</field>
+    </record>
+    <record
+        id="selection__project_project__x_moeda__cad"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_moeda" />
+        <field name="value">cad</field>
+        <field name="name">CAD</field>
+        <field name="sequence">2</field>
+    </record>
+    <record
+        id="selection__project_project__x_moeda__eur"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_moeda" />
+        <field name="value">eur</field>
+        <field name="name">EUR</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="field_project_project__x_valor_total" model="ir.model.fields">
+        <field name="name">x_valor_total</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">float</field>
+        <field name="field_description">Valor total</field>
+        <field name="related">x_lead_id.x_valor_total</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_project_project__x_aprova_sigla" model="ir.model.fields">
+        <field name="name">x_aprova_sigla</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Sigla de quem aprova</field>
+        <field name="related">x_lead_id.x_cliente_aprova_id.x_sigla</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_project_project__x_paga_sigla" model="ir.model.fields">
+        <field name="name">x_paga_sigla</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Sigla de quem paga</field>
+        <field name="related">x_lead_id.x_cliente_paga_id.x_sigla</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_project_project__x_codigo" model="ir.model.fields">
+        <field name="name">x_codigo</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Nome oficial</field>
+        <field name="related">x_lead_id.x_codigo</field>
+        <field name="readonly" eval="True" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_project_project__x_chances" model="ir.model.fields">
+        <field name="name">x_chances</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">float</field>
+        <field name="field_description">Chances (%)</field>
+        <field name="related">x_lead_id.probability</field>
+        <field name="readonly" eval="True" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_project_project__x_perfil" model="ir.model.fields">
+        <field name="name">x_perfil</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">selection</field>
+        <field name="field_description">Perfil</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record
+        id="selection__project_project__x_perfil__grande"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_perfil" />
+        <field name="value">grande</field>
+        <field name="name">Grande</field>
+        <field name="sequence">0</field>
+    </record>
+    <record
+        id="selection__project_project__x_perfil__medio"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_perfil" />
+        <field name="value">medio</field>
+        <field name="name">Médio</field>
+        <field name="sequence">1</field>
+    </record>
+    <record
+        id="selection__project_project__x_perfil__pequeno"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_perfil" />
+        <field name="value">pequeno</field>
+        <field name="name">Pequeno</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="field_project_project__x_classificacao" model="ir.model.fields">
+        <field name="name">x_classificacao</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">selection</field>
+        <field name="field_description">Classificação</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record
+        id="selection__project_project__x_classificacao__internacional"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_classificacao" />
+        <field name="value">internacional</field>
+        <field name="name">Internacional</field>
+        <field name="sequence">0</field>
+    </record>
+    <record
+        id="selection__project_project__x_classificacao__nacional"
+        model="ir.model.fields.selection"
+    >
+        <field name="field_id" ref="field_project_project__x_classificacao" />
+        <field name="value">nacional</field>
+        <field name="name">Nacional</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="field_project_project__x_link_contrato" model="ir.model.fields">
+        <field name="name">x_link_contrato</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Contrato (link do Drive)</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="field_project_project__x_link_greenlight" model="ir.model.fields">
+        <field name="name">x_link_greenlight</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">char</field>
+        <field name="field_description">Documento greenlight (link do Drive)</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="field_project_project__x_data_encerramento" model="ir.model.fields">
+        <field name="name">x_data_encerramento</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">date</field>
+        <field name="field_description">Encerramento</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="True" />
+    </record>
+    <record id="field_project_project__x_parcela_ids" model="ir.model.fields">
+        <field name="name">x_parcela_ids</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">one2many</field>
+        <field name="field_description">Parcelas</field>
+        <field name="relation">x_split_parcela</field>
+        <field name="relation_field">x_project_id</field>
+        <field name="readonly" eval="False" />
+        <field name="store" eval="True" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_project_project__x_qtd_parcelas" model="ir.model.fields">
+        <field name="name">x_qtd_parcelas</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">manual</field>
+        <field name="ttype">integer</field>
+        <field name="field_description">Quantidade de parcelas</field>
+        <field name="compute">for record in self:
+    record['x_qtd_parcelas'] = len(record.x_parcela_ids)</field>
+        <field name="depends">x_parcela_ids</field>
+        <field name="readonly" eval="True" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+    </record>
+</odoo>
