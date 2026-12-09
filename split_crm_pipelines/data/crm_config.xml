@@ -1,0 +1,704 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Pipelines, etapas, atividades e cadastros de apoio do CRM da Split. -->
+<odoo>
+    <!-- Leads ligados para todos os usuários internos (pipelines EVENTOS e INTAKE trabalham só com lead) -->
+    <record id="base.group_user" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('crm.group_use_lead'))]" />
+    </record>
+
+    <!-- Pipelines (equipes de vendas) -->
+    <record id="sales_team.team_sales_department" model="crm.team">
+        <field
+            name="name"
+        >🎨 Serviços (venda de serviços de animação para terceiros)</field>
+        <field name="use_leads" eval="True" />
+        <field name="use_opportunities" eval="True" />
+        <field name="sequence">0</field>
+        <field name="x_split_pipeline">servicos</field>
+    </record>
+    <record id="team_intake" model="crm.team">
+        <field name="name">👀 PIPELINE: Intake</field>
+        <field name="use_leads" eval="True" />
+        <field name="use_opportunities" eval="False" />
+        <field name="sequence">10</field>
+        <field name="x_split_pipeline">intake</field>
+    </record>
+    <record id="team_eventos" model="crm.team">
+        <field name="name">🎫 PIPELINE: SCOUT EVENTOS</field>
+        <field name="use_leads" eval="True" />
+        <field name="use_opportunities" eval="False" />
+        <field name="sequence">10</field>
+        <field name="x_split_pipeline">eventos</field>
+    </record>
+    <record id="team_pi" model="crm.team">
+        <field
+            name="name"
+        >🔶 PI (Propriedades Intelectuais – viabilização e exploração dos projetos autorais)</field>
+        <field name="use_leads" eval="True" />
+        <field name="use_opportunities" eval="True" />
+        <field name="sequence">10</field>
+        <field name="x_split_pipeline">pi</field>
+    </record>
+
+    <!-- Etapas -->
+    <record id="stage_servicos_estimativa" model="crm.stage">
+        <field name="name">🧠 elaborando estimativa</field>
+        <field name="team_id" ref="sales_team.team_sales_department" />
+        <field name="sequence">0</field>
+        <field name="is_won" eval="False" />
+        <field name="fold" eval="False" />
+        <field name="x_split_cria_projeto" eval="False" />
+    </record>
+    <record id="stage_servicos_planejamento" model="crm.stage">
+        <field name="name">🧐 primeiro planejamento</field>
+        <field name="team_id" ref="sales_team.team_sales_department" />
+        <field name="sequence">2</field>
+        <field name="is_won" eval="False" />
+        <field name="fold" eval="False" />
+        <field name="x_split_cria_projeto" eval="False" />
+    </record>
+    <record id="stage_servicos_fechado" model="crm.stage">
+        <field name="name">🏁 trabalho fechado</field>
+        <field name="team_id" ref="sales_team.team_sales_department" />
+        <field name="sequence">3</field>
+        <field name="is_won" eval="True" />
+        <field name="fold" eval="False" />
+        <field name="x_split_cria_projeto" eval="True" />
+    </record>
+    <record id="stage_servicos_stand_by" model="crm.stage">
+        <field name="name">⏸️ stand by</field>
+        <field name="team_id" ref="sales_team.team_sales_department" />
+        <field name="sequence">4</field>
+        <field name="is_won" eval="False" />
+        <field name="fold" eval="False" />
+        <field
+            name="requirements"
+        >Projeto pausado oficialmente a pedido do cliente.</field>
+        <field name="x_split_cria_projeto" eval="False" />
+    </record>
+    <record id="stage_servicos_geladeira" model="crm.stage">
+        <field name="name">❄️ geladeira</field>
+        <field name="team_id" ref="sales_team.team_sales_department" />
+        <field name="sequence">5</field>
+        <field name="is_won" eval="False" />
+        <field name="fold" eval="True" />
+        <field
+            name="requirements"
+        >Projeto sem resposta e que saiu do acompanhamento semanal.</field>
+        <field name="x_split_cria_projeto" eval="False" />
+    </record>
+    <record id="stage_pi_escopo" model="crm.stage">
+        <field name="name">🎯 definição de escopo e orçamento</field>
+        <field name="team_id" ref="split_crm_pipelines.team_pi" />
+        <field name="sequence">0</field>
+        <field name="is_won" eval="False" />
+        <field name="fold" eval="False" />
+        <field name="x_split_cria_projeto" eval="False" />
+    </record>
+    <record id="stage_pi_investidor" model="crm.stage">
+        <field name="name">💰 prospectar investidor</field>
+        <field name="team_id" ref="split_crm_pipelines.team_pi" />
+        <field name="sequence">1</field>
+        <field name="is_won" eval="False" />
+        <field name="fold" eval="False" />
+        <field name="x_split_cria_projeto" eval="False" />
+    </record>
+    <record id="stage_pi_planejamento" model="crm.stage">
+        <field name="name">🧐 primeiro planejamento</field>
+        <field name="team_id" ref="split_crm_pipelines.team_pi" />
+        <field name="sequence">2</field>
+        <field name="is_won" eval="False" />
+        <field name="fold" eval="False" />
+        <field name="x_split_cria_projeto" eval="False" />
+    </record>
+    <record id="stage_pi_producao" model="crm.stage">
+        <field name="name">🏁 em produção</field>
+        <field name="team_id" ref="split_crm_pipelines.team_pi" />
+        <field name="sequence">3</field>
+        <field name="is_won" eval="True" />
+        <field name="fold" eval="False" />
+        <field name="x_split_cria_projeto" eval="False" />
+    </record>
+    <record id="stage_eventos_mapeado" model="crm.stage">
+        <field name="name">🗂️ mapeado</field>
+        <field name="team_id" ref="split_crm_pipelines.team_eventos" />
+        <field name="sequence">0</field>
+        <field name="is_won" eval="False" />
+        <field name="fold" eval="False" />
+        <field
+            name="requirements"
+        >🔍quem: empresas e pessoas que estarão no evento, registradas no site
+🎯objetivo: avaliar o lead do evento
+✅ sai quando: foi feita a pesquisa e avaliado! Se faz sentido abordar, vai para “selecionado”; se não, Perdido com motivo “Evento: sem aderência”.</field>
+        <field name="x_split_cria_projeto" eval="False" />
+    </record>
+    <record id="stage_eventos_selecionado" model="crm.stage">
+        <field name="name">⭐ selecionado para abordar</field>
+        <field name="team_id" ref="split_crm_pipelines.team_eventos" />
+        <field name="sequence">1</field>
+        <field name="is_won" eval="False" />
+        <field name="fold" eval="False" />
+        <field
+            name="requirements"
+        >🔍quem: leads avaliados como relevantes, esperando a primeira mensagem.
+🎯objetivo: sinalizar contatos prontos para enviar mensagem, separados por prioridade
+✅ sai quando: a primeira mensagem foi enviada.</field>
+        <field name="x_split_cria_projeto" eval="False" />
+    </record>
+    <record id="stage_eventos_em_contato" model="crm.stage">
+        <field name="name">✉️ em contato</field>
+        <field name="team_id" ref="split_crm_pipelines.team_eventos" />
+        <field name="sequence">2</field>
+        <field name="is_won" eval="False" />
+        <field name="fold" eval="False" />
+        <field name="requirements">🔍quem: leads com conversa aberta
+🎯objetivo: ter o controle de com quais leads estamos em contato
+📝 Reunião marcada vira atividade no calendário;
+Reunião feita leva o marcador “🤝 reuniu no evento” e o resumo vai em nota.
+Se o evento terminar sem reunião, marcador ‘não reuniu no evento’
+⚠️ Enviar segunda mensagem, se não houver resposta.
+✅ sai quando: o evento termina e todos que seguem ativos vão para o follow-up. Se recusou, Perdido “Evento: recusou reunião”; se parou de responder, Perdido “Evento: sem resposta”.</field>
+        <field name="x_split_cria_projeto" eval="False" />
+    </record>
+    <record id="stage_eventos_follow_up" model="crm.stage">
+        <field name="name">📮 follow-up pós-evento</field>
+        <field name="team_id" ref="split_crm_pipelines.team_eventos" />
+        <field name="sequence">3</field>
+        <field name="is_won" eval="False" />
+        <field name="fold" eval="False" />
+        <field
+            name="requirements"
+        >🔍quem: leads que seguem depois do evento (com ou sem reunião)
+🎯objetivo: lista para enviar mensagens pós evento (follow up)
+PRÓXIMA AÇÃO: follow-up pós-evento
+⚠️Enviar segunda mensagem, se não houver resposta.
+✅ sai quando: a reunião/conversa de briefing ou a primeira reunião comercial foi marcada/desenrolada. Sem resposta depois do limite de tentativas, Perdido “Evento: sem resposta”.</field>
+        <field name="x_split_cria_projeto" eval="False" />
+    </record>
+    <record id="stage_intake_abordagem" model="crm.stage">
+        <field name="name">🌼 ABORDAGEM INICIAL</field>
+        <field name="team_id" ref="split_crm_pipelines.team_intake" />
+        <field name="sequence">0</field>
+        <field name="is_won" eval="False" />
+        <field name="fold" eval="False" />
+        <field
+            name="requirements"
+        > aqui é a inbox, contato recebido via site, WhatsApp ou indicação, alguém precisa fazer o atendimento
+
+QUEM: Belisa e Jãum 🇧🇷, Belisa e Jonas 🌍
+
+SAI QUANDO: alguém pegou para atender</field>
+        <field name="x_split_cria_projeto" eval="False" />
+    </record>
+    <record id="stage_intake_classificacao" model="crm.stage">
+        <field name="name">🏁 classificação do feat e roteamento</field>
+        <field name="team_id" ref="split_crm_pipelines.team_intake" />
+        <field name="sequence">2</field>
+        <field name="is_won" eval="False" />
+        <field name="fold" eval="False" />
+        <field
+            name="requirements"
+        >o departamento comercial decidiu seguir com o projeto, agora precisamos passar a lmpo todas infos obtidas e redireciona-lo para PI ou SERVIÇOS </field>
+        <field name="x_split_cria_projeto" eval="False" />
+    </record>
+    <record id="stage_intake_recusado" model="crm.stage">
+        <field name="name">❌ recusado</field>
+        <field name="team_id" ref="split_crm_pipelines.team_intake" />
+        <field name="sequence">6</field>
+        <field name="is_won" eval="False" />
+        <field name="fold" eval="True" />
+        <field name="requirements">após o envio da estimativa, ela foi recusada</field>
+        <field name="x_split_cria_projeto" eval="False" />
+    </record>
+    <record id="stage_intake_arquivado" model="crm.stage">
+        <field name="name">arquivado</field>
+        <field name="team_id" ref="split_crm_pipelines.team_intake" />
+        <field name="sequence">7</field>
+        <field name="is_won" eval="False" />
+        <field name="fold" eval="True" />
+        <field name="x_split_cria_projeto" eval="False" />
+    </record>
+
+    <!-- Meio, origens, marcadores e motivos de perda -->
+    <record id="utm_medium_evento" model="utm.medium">
+        <field name="name">Evento</field>
+    </record>
+    <record id="utm_source_scout_no_site" model="utm.source">
+        <field name="name">scout no site</field>
+    </record>
+    <record id="utm_source_manter_relacoes" model="utm.source">
+        <field name="name">manter relações</field>
+    </record>
+    <record id="utm_source_nos_abordou_no_scout" model="utm.source">
+        <field name="name">nos abordou no scout</field>
+    </record>
+    <record id="tag_studio_br" model="crm.tag">
+        <field name="name">STUDIO BR</field>
+        <field name="color">4</field>
+    </record>
+    <record id="tag_studio_int" model="crm.tag">
+        <field name="name">STUDIO INT</field>
+        <field name="color">5</field>
+    </record>
+    <record id="tag_reuniu_no_evento" model="crm.tag">
+        <field name="name">🤝 reuniu no evento</field>
+        <field name="color">10</field>
+    </record>
+    <record id="tag_nao_reuniu_no_evento" model="crm.tag">
+        <field name="name">não reuniu no evento</field>
+        <field name="color">1</field>
+    </record>
+    <record id="tag_reserva" model="crm.tag">
+        <field name="name">🔁 reserva</field>
+        <field name="color">6</field>
+    </record>
+    <record id="tag_agenda_cheia" model="crm.tag">
+        <field name="name">😓 agenda cheia</field>
+        <field name="color">7</field>
+    </record>
+    <record id="lost_reason_evento_sem_aderencia" model="crm.lost.reason">
+        <field name="name">Evento: sem aderência</field>
+    </record>
+    <record id="lost_reason_evento_sem_resposta" model="crm.lost.reason">
+        <field name="name">Evento: sem resposta</field>
+    </record>
+    <record id="lost_reason_evento_recusou_reuniao" model="crm.lost.reason">
+        <field name="name">Evento: recusou reunião</field>
+    </record>
+    <record id="lost_reason_evento_reuniao_sem_oportunidade" model="crm.lost.reason">
+        <field name="name">Evento: reunião sem oportunidade</field>
+    </record>
+    <record id="lost_reason_ja_em_negociacao_em_outro_card" model="crm.lost.reason">
+        <field name="name">Já em negociação em outro card</field>
+    </record>
+    <record
+        id="lost_reason_evento_marcamos_reuniao_com_parceiro"
+        model="crm.lost.reason"
+    >
+        <field name="name">Evento: marcamos reunião com parceiro</field>
+    </record>
+    <record id="lost_reason_evento_follow_up_nao_realizado" model="crm.lost.reason">
+        <field name="name">Evento: follow-up não realizado</field>
+    </record>
+
+    <!-- Tipos de atividade -->
+    <record id="activity_filtragem" model="mail.activity.type">
+        <field name="name">filtragem</field>
+        <field
+            name="summary"
+        >filtragem: é ums erviço que fazemos? faz sentido para nós?</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+        <field
+            name="default_note"
+        >&lt;div data-oe-version="1.2"&gt;aqui pode ter um a nota com lembretes simples como&lt;/div&gt;&lt;div&gt;se for um doido resp XXXX (sei lá)&lt;/div&gt;</field>
+    </record>
+    <record id="activity_solicitar_reuniao_de_briefing" model="mail.activity.type">
+        <field name="name">solicitar reunião de briefing!</field>
+        <field
+            name="summary"
+        >solicitar reunião de briefing para alinhar o que o cliente quer para podermos fazer a estimativa</field>
+        <field name="icon">fa-calendar-plus-o</field>
+        <field name="delay_count">2</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">meeting</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+        <field
+            name="default_note"
+        >&lt;div data-oe-version="1.2"&gt;aqui podem ter notas como QUINTA SEM REUNIÕES! (logo evitar ruenião nesse dia)&lt;/div&gt;</field>
+    </record>
+    <record id="activity_elaboracao_de_estimativa_01" model="mail.activity.type">
+        <field name="name">Elaboração de Estimativa #01</field>
+        <field
+            name="summary"
+        >elaboração da estimativa pela primeira vez com esser cliente pós briefing</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">trigger</field>
+        <field name="category">upload_file</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_aguardando_resposta" model="mail.activity.type">
+        <field name="name">aguardando resposta</field>
+        <field name="summary">aguardando resposta do cliente</field>
+        <field name="icon">fa-clock-o</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_pesquisar_contato" model="mail.activity.type">
+        <field name="name">pesquisar contato</field>
+        <field name="summary">achar pessoa e canal de contato</field>
+        <field name="icon">fa-search</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model" eval="False" />
+    </record>
+    <record id="activity_enviar_mensagem" model="mail.activity.type">
+        <field name="name">enviar mensagem</field>
+        <field name="summary">primeira mensagem</field>
+        <field name="icon">fa-paper-plane</field>
+        <field name="delay_count">2</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model" eval="False" />
+    </record>
+    <record id="activity_avaliar_lead_do_evento" model="mail.activity.type">
+        <field name="name">avaliar lead do evento</field>
+        <field name="summary">avaliar se faz sentido abordar</field>
+        <field name="icon">fa-filter</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model" eval="False" />
+    </record>
+    <record id="activity_enviar_segunda_mensagem" model="mail.activity.type">
+        <field name="name">enviar segunda mensagem</field>
+        <field name="summary">nova tentativa, sem resposta</field>
+        <field name="icon">fa-repeat</field>
+        <field name="delay_count">5</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model" eval="False" />
+    </record>
+    <record id="activity_emitir_fatura" model="mail.activity.type">
+        <field name="name">emitir fatura</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_follow_up_pos_evento" model="mail.activity.type">
+        <field name="name">follow-up pós-evento</field>
+        <field name="summary">retomar contato depois do evento</field>
+        <field name="icon">fa-reply-all</field>
+        <field name="delay_count">3</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_tirar_duvida_com_socio" model="mail.activity.type">
+        <field name="name">tirar dúvida com sócio</field>
+        <field name="summary">pergunta para o sócio decidir</field>
+        <field name="icon">fa-question-circle</field>
+        <field name="delay_count">2</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_alinhar_dia_e_hora" model="mail.activity.type">
+        <field name="name">alinhar dia e hora</field>
+        <field name="summary">fechar dia e hora da reunião</field>
+        <field name="icon">fa-calendar-check-o</field>
+        <field name="delay_count">1</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_coletar_feedback_da_reuniao" model="mail.activity.type">
+        <field name="name">coletar feedback da reunião</field>
+        <field
+            name="summary"
+        >feedback do colaborador (Discord) em nota + marcador</field>
+        <field name="icon">fa-comments</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_escrever_follow_up" model="mail.activity.type">
+        <field name="name">escrever follow-up</field>
+        <field name="summary">rascunho da mensagem pós-evento</field>
+        <field name="icon">fa-pencil</field>
+        <field name="delay_count">1</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_revisar_follow_up" model="mail.activity.type">
+        <field name="name">revisar follow-up</field>
+        <field name="summary">revisão pelo colaborador que foi ao evento</field>
+        <field name="icon">fa-check-square-o</field>
+        <field name="delay_count">1</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_responder" model="mail.activity.type">
+        <field name="name">responder</field>
+        <field name="summary">a pessoa escreveu, a bola está com a Split</field>
+        <field name="icon">fa-reply</field>
+        <field name="delay_count">1</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_classificar" model="mail.activity.type">
+        <field name="name">classificar</field>
+        <field
+            name="summary"
+        >sócio que foi ao evento ou com a Belisa: há oportunidade? Serviços ou PIs?</field>
+        <field name="icon">fa-tags</field>
+        <field name="delay_count">2</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_elaborando_propostas" model="mail.activity.type">
+        <field name="name">elaborando propostas</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_revisar_proposta" model="mail.activity.type">
+        <field name="name">revisar proposta</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_enviar_proposta" model="mail.activity.type">
+        <field name="name">enviar proposta</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_aguardando_resposta_33" model="mail.activity.type">
+        <field name="name">aguardando resposta</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_alinhamento_com_a_producao" model="mail.activity.type">
+        <field name="name">alinhamento com a produção</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_elaboracao_do_desenho_de_producao" model="mail.activity.type">
+        <field name="name">elaboração do desenho de produção</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record
+        id="activity_validacao_do_cliente_desenho_de_prod_enviado"
+        model="mail.activity.type"
+    >
+        <field name="name">validação do cliente (desenho de prod enviado)</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_preenchimento_doc_de_greenlight" model="mail.activity.type">
+        <field name="name">preenchimento doc de Greenlight</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_agendar_reuniao_greenlight" model="mail.activity.type">
+        <field name="name">agendar reunião Greenlight</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_elaboracao_de_contrato" model="mail.activity.type">
+        <field name="name">Elaboração de Contrato</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_envio_de_contrato" model="mail.activity.type">
+        <field name="name">Envio de Contrato</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+    <record id="activity_briefing_e_classificacao" model="mail.activity.type">
+        <field name="name">briefing e classificação</field>
+        <field name="delay_count">0</field>
+        <field name="delay_unit">days</field>
+        <field name="delay_from">previous_activity</field>
+        <field name="chaining_type">suggest</field>
+        <field name="category">default</field>
+        <field name="sequence">10</field>
+        <field name="res_model">crm.lead</field>
+    </record>
+
+    <!-- Próximas atividades sugeridas (depois que todos os tipos existem) -->
+    <function model="mail.activity.type" name="write">
+        <value eval="[ref('activity_solicitar_reuniao_de_briefing')]" />
+        <value
+            eval="{'suggested_next_type_ids': [(6, 0, [ref('mail.mail_activity_data_meeting')])]}"
+        />
+    </function>
+    <function model="mail.activity.type" name="write">
+        <value eval="[ref('activity_elaboracao_de_estimativa_01')]" />
+        <value
+            eval="{'triggered_next_type_id': ref('mail.mail_activity_data_email')}"
+        />
+    </function>
+    <function model="mail.activity.type" name="write">
+        <value eval="[ref('activity_pesquisar_contato')]" />
+        <value
+            eval="{'suggested_next_type_ids': [(6, 0, [ref('split_crm_pipelines.activity_avaliar_lead_do_evento')])]}"
+        />
+    </function>
+    <function model="mail.activity.type" name="write">
+        <value eval="[ref('activity_enviar_mensagem')]" />
+        <value
+            eval="{'suggested_next_type_ids': [(6, 0, [ref('split_crm_pipelines.activity_enviar_segunda_mensagem'), ref('split_crm_pipelines.activity_alinhar_dia_e_hora')])]}"
+        />
+    </function>
+    <function model="mail.activity.type" name="write">
+        <value eval="[ref('activity_avaliar_lead_do_evento')]" />
+        <value
+            eval="{'suggested_next_type_ids': [(6, 0, [ref('split_crm_pipelines.activity_pesquisar_contato'), ref('split_crm_pipelines.activity_enviar_mensagem'), ref('split_crm_pipelines.activity_tirar_duvida_com_socio')])]}"
+        />
+    </function>
+    <function model="mail.activity.type" name="write">
+        <value eval="[ref('activity_enviar_segunda_mensagem')]" />
+        <value
+            eval="{'suggested_next_type_ids': [(6, 0, [ref('split_crm_pipelines.activity_follow_up_pos_evento'), ref('split_crm_pipelines.activity_alinhar_dia_e_hora'), ref('split_crm_pipelines.activity_responder')])]}"
+        />
+    </function>
+    <function model="mail.activity.type" name="write">
+        <value eval="[ref('activity_follow_up_pos_evento')]" />
+        <value
+            eval="{'suggested_next_type_ids': [(6, 0, [ref('split_crm_pipelines.activity_solicitar_reuniao_de_briefing'), ref('split_crm_pipelines.activity_enviar_segunda_mensagem'), ref('split_crm_pipelines.activity_responder')])]}"
+        />
+    </function>
+    <function model="mail.activity.type" name="write">
+        <value eval="[ref('activity_tirar_duvida_com_socio')]" />
+        <value
+            eval="{'suggested_next_type_ids': [(6, 0, [ref('split_crm_pipelines.activity_avaliar_lead_do_evento')])]}"
+        />
+    </function>
+    <function model="mail.activity.type" name="write">
+        <value eval="[ref('activity_alinhar_dia_e_hora')]" />
+        <value
+            eval="{'suggested_next_type_ids': [(6, 0, [ref('mail.mail_activity_data_meeting')])]}"
+        />
+    </function>
+    <function model="mail.activity.type" name="write">
+        <value eval="[ref('activity_coletar_feedback_da_reuniao')]" />
+        <value
+            eval="{'suggested_next_type_ids': [(6, 0, [ref('split_crm_pipelines.activity_escrever_follow_up')])]}"
+        />
+    </function>
+    <function model="mail.activity.type" name="write">
+        <value eval="[ref('activity_escrever_follow_up')]" />
+        <value
+            eval="{'suggested_next_type_ids': [(6, 0, [ref('split_crm_pipelines.activity_revisar_follow_up')])]}"
+        />
+    </function>
+    <function model="mail.activity.type" name="write">
+        <value eval="[ref('activity_revisar_follow_up')]" />
+        <value
+            eval="{'suggested_next_type_ids': [(6, 0, [ref('split_crm_pipelines.activity_follow_up_pos_evento')])]}"
+        />
+    </function>
+    <function model="mail.activity.type" name="write">
+        <value eval="[ref('activity_responder')]" />
+        <value
+            eval="{'suggested_next_type_ids': [(6, 0, [ref('mail.mail_activity_data_meeting'), ref('split_crm_pipelines.activity_solicitar_reuniao_de_briefing'), ref('split_crm_pipelines.activity_enviar_segunda_mensagem')])]}"
+        />
+    </function>
+</odoo>

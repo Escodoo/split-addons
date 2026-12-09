@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Botões do menu do CRM (EVENTOS, INTAKE, SERVIÇOS, PIs, OPORTUNIDADES) e filtros salvos. -->
+<odoo>
+    <!-- Um botão por pipeline no menu do CRM -->
+    <record id="action_eventos" model="ir.actions.act_window">
+        <field name="name">🎫 EVENTOS</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">kanban,list,form,activity</field>
+        <field
+            name="domain"
+            eval="[('team_id', '=', ref('split_crm_pipelines.team_eventos')), ('type', '=', 'lead')]"
+        />
+        <field
+            name="context"
+            eval="{'default_team_id': ref('split_crm_pipelines.team_eventos'), 'default_type': 'lead'}"
+        />
+        <field
+            name="help"
+        >&lt;p class="o_view_nocontent_smiling_face"&gt;Criar um novo lead&lt;/p&gt;</field>
+    </record>
+    <record id="action_intake" model="ir.actions.act_window">
+        <field name="name">👀 INTAKE</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">kanban,list,form,activity</field>
+        <field
+            name="domain"
+            eval="[('team_id', '=', ref('split_crm_pipelines.team_intake')), ('type', '=', 'lead')]"
+        />
+        <field
+            name="context"
+            eval="{'default_team_id': ref('split_crm_pipelines.team_intake'), 'default_type': 'lead'}"
+        />
+        <field
+            name="help"
+        >&lt;p class="o_view_nocontent_smiling_face"&gt;Criar um novo lead&lt;/p&gt;</field>
+    </record>
+    <record id="action_servicos" model="ir.actions.act_window">
+        <field name="name">🎨 SERVIÇOS</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">kanban,list,form,activity</field>
+        <field
+            name="domain"
+            eval="[('team_id', '=', ref('sales_team.team_sales_department')), ('type', '=', 'opportunity')]"
+        />
+        <field
+            name="context"
+            eval="{'default_team_id': ref('sales_team.team_sales_department'), 'default_type': 'opportunity'}"
+        />
+        <field
+            name="help"
+        >&lt;p class="o_view_nocontent_smiling_face"&gt;Crie uma oportunidade para começar a explorar o seu funil de vendas.&lt;/p&gt;</field>
+    </record>
+    <record id="action_pi" model="ir.actions.act_window">
+        <field name="name">🔶 PIs</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">kanban,list,form,activity</field>
+        <field
+            name="domain"
+            eval="[('team_id', '=', ref('split_crm_pipelines.team_pi')), ('type', '=', 'opportunity')]"
+        />
+        <field
+            name="context"
+            eval="{'default_team_id': ref('split_crm_pipelines.team_pi'), 'default_type': 'opportunity'}"
+        />
+        <field
+            name="help"
+        >&lt;p class="o_view_nocontent_smiling_face"&gt;Crie uma oportunidade para começar a explorar o seu funil de vendas.&lt;/p&gt;</field>
+    </record>
+    <record id="action_oportunidades" model="ir.actions.act_window">
+        <field name="name">💼 OPORTUNIDADES</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">kanban,list,form,activity</field>
+        <field name="domain">[('type', '=', 'opportunity')]</field>
+        <field
+            name="context"
+        >{'default_type': 'opportunity', 'search_default_saleschannel': 1}</field>
+        <field
+            name="help"
+        >&lt;p class="o_view_nocontent_smiling_face"&gt;Crie uma oportunidade para começar a explorar o seu funil de vendas.&lt;/p&gt;</field>
+    </record>
+    <menuitem
+        id="menu_eventos"
+        name="🎫 EVENTOS"
+        parent="crm.crm_menu_root"
+        action="action_eventos"
+        sequence="2"
+    />
+    <menuitem
+        id="menu_intake"
+        name="👀 INTAKE"
+        parent="crm.crm_menu_root"
+        action="action_intake"
+        sequence="3"
+    />
+    <menuitem
+        id="menu_servicos"
+        name="🎨 SERVIÇOS"
+        parent="crm.crm_menu_root"
+        action="action_servicos"
+        sequence="4"
+    />
+    <menuitem
+        id="menu_pi"
+        name="🔶 PIs"
+        parent="crm.crm_menu_root"
+        action="action_pi"
+        sequence="4"
+    />
+    <menuitem
+        id="menu_oportunidades"
+        name="💼 OPORTUNIDADES"
+        parent="crm.crm_menu_root"
+        action="action_oportunidades"
+        sequence="4"
+    />
+
+    <!-- Filtros salvos do EVENTOS, para todos -->
+    <record id="filter_parado_14_dias" model="ir.filters">
+        <field name="name">Parado há 14+ dias</field>
+        <field name="model_id">crm.lead</field>
+        <field name="user_id" eval="False" />
+        <field name="action_id" ref="action_eventos" />
+        <field
+            name="domain"
+        >[('write_date', '&lt;', (context_today() - relativedelta(days=14)).strftime('%Y-%m-%d'))]</field>
+        <field name="context">{}</field>
+        <field name="sort">[]</field>
+    </record>
+    <record id="filter_por_evento" model="ir.filters">
+        <field name="name">Por evento (campanha)</field>
+        <field name="model_id">crm.lead</field>
+        <field name="user_id" eval="False" />
+        <field name="action_id" ref="action_eventos" />
+        <field name="domain">[]</field>
+        <field name="context">{'group_by': ['campaign_id']}</field>
+        <field name="sort">[]</field>
+    </record>
+    <record id="filter_sem_proxima_acao" model="ir.filters">
+        <field name="name">Sem próxima ação</field>
+        <field name="model_id">crm.lead</field>
+        <field name="user_id" eval="False" />
+        <field name="action_id" ref="action_eventos" />
+        <field name="domain">[('activity_ids', '=', False)]</field>
+        <field name="context">{}</field>
+        <field name="sort">[]</field>
+    </record>
+</odoo>

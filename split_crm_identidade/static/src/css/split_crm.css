@@ -1,0 +1,500 @@
+/* =====================================================================
+   Split Studio | Identidade visual do CRM
+   Vale só nas telas marcadas com .o_split_crm (botões EVENTOS, INTAKE,
+   SERVIÇOS e PIs). O resto do Odoo continua com o visual padrão.
+
+   Fundo ........ #FFF1E2
+   Texto ........ #003F59
+   Destaque ..... #A054A0 (substitui os roxos do Odoo)
+   Títulos ...... Rubik Mono One (tela e colunas) + Anton (ficha, cards, abas)
+   Texto corrido  Arvo
+   ===================================================================== */
+
+/* ---------- Fontes (Google Fonts, licença OFL) ---------- */
+@font-face {
+    font-family: "Rubik Mono One";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/rubikmonoone/v20/UqyJK8kPP3hjw6ANTdfRk9YSN983TKUJcOj8.woff2)
+        format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+        U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+        U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Rubik Mono One";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/rubikmonoone/v20/UqyJK8kPP3hjw6ANTdfRk9YSN985TKUJcOj89zQ.woff2)
+        format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+        U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+        U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: "Anton";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/anton/v27/1Ptgg87LROyAm3Kz-C8CSKlv.woff2)
+        format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+        U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+        U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Anton";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/anton/v27/1Ptgg87LROyAm3K9-C8CSKlvPfE.woff2)
+        format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+        U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+        U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: "Arvo";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/arvo/v23/tDbD2oWUg0MKqScQ7Z7o_vo.woff2)
+        format("woff2");
+}
+@font-face {
+    font-family: "Arvo";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/arvo/v23/tDbM2oWUg0MKoZw1-LPK89D4hAA.woff2)
+        format("woff2");
+}
+@font-face {
+    font-family: "Arvo";
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/arvo/v23/tDbN2oWUg0MKqSIg75Tv3PjyjA.woff2)
+        format("woff2");
+}
+@font-face {
+    font-family: "Arvo";
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+    src: url(https://fonts.gstatic.com/s/arvo/v23/tDbO2oWUg0MKqSIoVLH68dr_pgL0Gw.woff2)
+        format("woff2");
+}
+
+/* ---------- Paleta (só quando há uma tela Split aberta) ---------- */
+body:has(.o_split_crm) {
+    --split-bg: #fff1e2;
+    --split-text: #003f59;
+    --split-accent: #a054a0;
+    --split-accent-hover: #8a468a;
+    --split-accent-active: #733a73;
+    --split-accent-subtle: #f3e3f3;
+
+    /* variáveis do próprio Odoo/Bootstrap */
+    --primary: #a054a0;
+    --primary-rgb: 160, 84, 160;
+    --primary-bg-subtle: #f3e3f3;
+    --primary-border-subtle: #ddb8dd;
+    --primary-text-emphasis: #733a73;
+    --link-color: #a054a0;
+    --link-color-rgb: 160, 84, 160;
+    --link-hover-color: #8a468a;
+    --link-hover-color-rgb: 138, 70, 138;
+    --body-color: #003f59;
+    --body-color-rgb: 0, 63, 89;
+    --emphasis-color: #003f59;
+    --emphasis-color-rgb: 0, 63, 89;
+    --headings-color: #003f59;
+}
+
+/* ---------- Barra roxa do topo ---------- */
+body:has(.o_split_crm) .o_main_navbar {
+    /* os botões da barra têm cor própria, definida por estas variáveis */
+    --NavBar-entry-backgroundColor: #a054a0;
+    --NavBar-entry-backgroundColor--hover: #8a468a;
+    --NavBar-entry-backgroundColor--focus: #8a468a;
+    --NavBar-entry-backgroundColor--active: #733a73;
+    background: var(--split-accent) !important;
+    border-bottom-color: var(--split-accent-active) !important;
+}
+body:has(.o_split_crm) .o_main_navbar .o_menu_sections .o_nav_entry,
+body:has(.o_split_crm) .o_main_navbar .o_menu_sections .dropdown-toggle,
+body:has(.o_split_crm) .o_main_navbar .o_menu_toggle,
+body:has(.o_split_crm) .o_main_navbar .o_navbar_apps_menu .dropdown-toggle,
+body:has(.o_split_crm) .o_main_navbar .o_menu_brand {
+    background-color: var(--split-accent) !important;
+}
+body:has(.o_split_crm) .o_main_navbar .o_menu_sections .o_nav_entry:hover,
+body:has(.o_split_crm) .o_main_navbar .o_menu_sections .dropdown-toggle:hover,
+body:has(.o_split_crm) .o_main_navbar .o_menu_sections .show > .dropdown-toggle,
+body:has(.o_split_crm) .o_main_navbar .o_menu_toggle:hover,
+body:has(.o_split_crm) .o_main_navbar .o_menu_brand:hover {
+    background: var(--split-accent-hover) !important;
+}
+
+/* ---------- Fundo e texto ---------- */
+.o_action_manager:has(.o_split_crm),
+.o_action_manager:has(.o_split_crm) .o_action,
+.o_action_manager:has(.o_split_crm) .o_control_panel,
+.o_action_manager:has(.o_split_crm) .o_content,
+.o_action_manager:has(.o_split_crm) .o_kanban_renderer,
+.o_action_manager:has(.o_split_crm) .o_form_view,
+.o_action_manager:has(.o_split_crm) .o_form_sheet_bg,
+.o_action_manager:has(.o_split_crm) .o_list_renderer {
+    background-color: var(--split-bg) !important;
+    color: var(--split-text);
+}
+.o_action_manager:has(.o_split_crm) {
+    font-family: "Arvo", Georgia, serif;
+}
+.o_action_manager:has(.o_split_crm) input,
+.o_action_manager:has(.o_split_crm) textarea,
+.o_action_manager:has(.o_split_crm) select,
+.o_action_manager:has(.o_split_crm) button {
+    font-family: inherit;
+}
+/* colunas do kanban: um tom do fundo; cards e ficha continuam brancos */
+.o_action_manager:has(.o_split_crm) .o_kanban_group {
+    background-color: transparent !important;
+}
+.o_action_manager:has(.o_split_crm) .o_form_sheet {
+    color: var(--split-text);
+}
+
+/* ---------- Títulos: Rubik Mono One ---------- */
+/* nome da tela (EVENTOS, INTAKE...) e topo das colunas do kanban */
+.o_action_manager:has(.o_split_crm) .o_control_panel .o_breadcrumb .active,
+.o_action_manager:has(.o_split_crm) .o_control_panel .o_last_breadcrumb_item,
+.o_action_manager:has(.o_split_crm) .o_kanban_header_title .o_column_title {
+    font-family: "Rubik Mono One", sans-serif;
+    font-weight: 400;
+    color: var(--split-text);
+    letter-spacing: 0.01em;
+}
+.o_action_manager:has(.o_split_crm) .o_kanban_header_title .o_column_title,
+.o_action_manager:has(.o_split_crm) .o_kanban_header_title .o_column_title * {
+    color: var(--split-text) !important;
+}
+.o_action_manager:has(.o_split_crm) .o_kanban_header_title .o_column_title {
+    font-size: 0.85rem;
+}
+/* título da coluna quebra linha em vez de cortar com "..." (colunas abertas) */
+.o_action_manager:has(.o_split_crm)
+    .o_kanban_group:not(.o_column_folded)
+    .o_kanban_header {
+    height: auto !important;
+    min-height: 44px;
+}
+/* cabeçalho da coluna fica preso no topo ao rolar: precisa de fundo bege para não sobrepor os cards */
+.o_action_manager:has(.o_split_crm) .o_kanban_group .o_kanban_header,
+.o_action_manager:has(.o_split_crm) .o_kanban_renderer .o_kanban_header {
+    background-color: var(--split-bg) !important;
+    z-index: 3;
+}
+.o_action_manager:has(.o_split_crm)
+    .o_kanban_group:not(.o_column_folded)
+    .o_kanban_header_title {
+    align-items: flex-start !important;
+    height: auto !important;
+}
+.o_action_manager:has(.o_split_crm)
+    .o_kanban_group:not(.o_column_folded)
+    .o_column_title,
+.o_action_manager:has(.o_split_crm)
+    .o_kanban_group:not(.o_column_folded)
+    .o_column_title
+    * {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.35;
+}
+
+/* ---------- Títulos: Anton ---------- */
+/* nome do card, nome do projeto na ficha, abas e seções */
+.o_action_manager:has(.o_split_crm) .o_kanban_record .fw-bold.fs-5,
+.o_action_manager:has(.o_split_crm) .oe_title h1,
+.o_action_manager:has(.o_split_crm) .oe_title h1 input,
+.o_action_manager:has(.o_split_crm) .o_notebook .nav-link,
+.o_action_manager:has(.o_split_crm) .o_horizontal_separator,
+.o_action_manager:has(.o_split_crm) .o_list_renderer thead th {
+    font-family: "Anton", "Arial Narrow", sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+}
+.o_action_manager:has(.o_split_crm) .o_kanban_record .fw-bold.fs-5 {
+    font-size: 1.15rem !important;
+}
+
+/* ---------- Roxo do Odoo vira #A054A0 ---------- */
+.o_action_manager:has(.o_split_crm) .btn-primary,
+body:has(.o_split_crm) .modal .btn-primary {
+    --btn-bg: #a054a0;
+    --btn-border-color: #a054a0;
+    --btn-hover-bg: #8a468a;
+    --btn-hover-border-color: #733a73;
+    --btn-active-bg: #733a73;
+    --btn-active-border-color: #733a73;
+    --btn-disabled-bg: #a054a0;
+    --btn-disabled-border-color: #a054a0;
+    --btn-focus-shadow-rgb: 160, 84, 160;
+}
+.o_action_manager:has(.o_split_crm) .btn-link,
+.o_action_manager:has(.o_split_crm) a:not(.btn):not(.dropdown-item):not(.nav-link) {
+    color: var(--split-accent);
+}
+.o_action_manager:has(.o_split_crm) .text-primary {
+    color: var(--split-accent) !important;
+}
+.o_action_manager:has(.o_split_crm) .bg-primary {
+    background-color: var(--split-accent) !important;
+}
+.o_action_manager:has(.o_split_crm) .border-primary {
+    border-color: var(--split-accent) !important;
+}
+.o_action_manager:has(.o_split_crm) .form-check-input:checked {
+    background-color: var(--split-accent) !important;
+    border-color: var(--split-accent) !important;
+}
+.o_action_manager:has(.o_split_crm) .form-check-input:focus,
+.o_action_manager:has(.o_split_crm) .o_input:focus,
+.o_action_manager:has(.o_split_crm) .o_field_widget input:focus {
+    border-color: var(--split-accent) !important;
+}
+.o_action_manager:has(.o_split_crm) .o_notebook .nav-link.active {
+    color: var(--split-accent) !important;
+    border-top-color: var(--split-accent) !important;
+}
+.o_action_manager:has(.o_split_crm) .o_searchview_facet .o_searchview_facet_label {
+    background-color: var(--split-accent) !important;
+}
+.o_action_manager:has(.o_split_crm) .o_searchview:focus-within {
+    border-color: var(--split-accent) !important;
+}
+.o_action_manager:has(.o_split_crm) .o_arrow_button_current,
+.o_action_manager:has(.o_split_crm) .o_statusbar_status .o_arrow_button.active {
+    background-color: var(--split-accent) !important;
+    border-color: var(--split-accent) !important;
+    color: #ffffff !important;
+}
+.o_action_manager:has(.o_split_crm) .o_statusbar_status .o_arrow_button_current::after,
+.o_action_manager:has(.o_split_crm) .o_statusbar_status .o_arrow_button.active::after {
+    border-left-color: var(--split-accent) !important;
+}
+.o_action_manager:has(.o_split_crm) .o_kanban_quick_create {
+    border-color: var(--split-accent) !important;
+}
+
+/* logo da empresa à esquerda do título do card, com a foto da pessoa sobreposta (v1.4) */
+.o_split_avatar {
+    position: relative;
+    flex: 0 0 64px;
+    width: 64px;
+    height: 64px;
+    line-height: 0;
+}
+.o_split_avatar .o_split_logo,
+.o_split_avatar .o_split_logo > div {
+    width: 64px;
+    height: 64px;
+}
+.o_split_avatar .o_split_logo img {
+    width: 64px !important;
+    height: 64px !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: contain;
+    background: #ffffff;
+    border: 1px solid #e8d6c4;
+    border-radius: 10px;
+    padding: 4px;
+}
+.o_split_avatar .o_split_foto {
+    position: absolute;
+    right: -10px;
+    bottom: -10px;
+}
+.o_split_avatar .o_split_foto img {
+    width: 30px !important;
+    height: 30px !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #fff1e2;
+    box-shadow: 0 1px 3px rgba(0, 63, 89, 0.25);
+}
+
+/* ---------- Card do kanban redesenhado (v1.5) ---------- */
+.o_action_manager:has(.o_split_crm) .o_kanban_renderer .o_kanban_record {
+    background-color: #fffcf9 !important;
+    border: 1.5px solid #dcc4ac !important;
+    border-radius: 14px !important;
+    margin: 0 4px 10px 4px !important;
+    padding: 10px 10px 6px 10px !important;
+    box-shadow: none !important;
+}
+.o_action_manager:has(.o_split_crm) .o_kanban_renderer .o_kanban_record:hover {
+    border-color: #a054a0 !important;
+}
+.o_split_kcard_head {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    width: 100%;
+}
+.o_split_kcard_logo {
+    flex: 0 0 48px;
+    width: 48px;
+}
+.o_split_avatar.o_split_avatar_k {
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+}
+.o_split_avatar.o_split_avatar_k .o_split_logo,
+.o_split_avatar.o_split_avatar_k .o_split_logo > div {
+    width: 48px;
+    height: 48px;
+}
+.o_split_avatar.o_split_avatar_k .o_split_logo img {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 10px;
+    padding: 3px;
+}
+.o_split_avatar.o_split_avatar_k .o_split_foto {
+    right: -7px;
+    bottom: -7px;
+}
+.o_split_avatar.o_split_avatar_k .o_split_foto img {
+    width: 24px !important;
+    height: 24px !important;
+}
+.o_split_logo_vazio {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    border: 1.5px dashed #dcc4ac;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #c9a27e;
+    font-size: 20px;
+}
+.o_split_kcard_main {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.o_split_kcard_title {
+    line-height: 1.2;
+}
+.o_split_kcard_title > .o_field_widget[name="name"],
+.o_split_kcard_title > .o_field_widget[name="name"] > span {
+    display: inline !important;
+    color: #003f59;
+}
+.o_split_kcard_title > .o_field_widget[name="priority"] {
+    float: right;
+    margin: 2px 0 0 8px;
+}
+.o_split_kcard_title .o_priority_star {
+    color: #a054a0;
+    font-size: 1.05rem;
+}
+.o_split_kcard_title .o_priority_star.fa-star-o {
+    color: #d9c7d9;
+}
+.o_split_kcard_cli {
+    clear: both;
+    font-size: 0.88rem;
+    margin-top: 2px;
+}
+.o_split_kcard_cli .o_field_widget {
+    display: inline !important;
+}
+.o_split_kcli_txt {
+    opacity: 0.75;
+}
+.o_split_kemoji {
+    margin-right: 4px;
+}
+.o_split_kact {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    margin: 8px 0 2px 0;
+}
+.o_split_kact_ico {
+    flex: 0 0 48px;
+    width: 48px;
+    text-align: center;
+    font-size: 18px;
+}
+.o_split_kact_pill {
+    flex: 1 1 auto;
+    min-width: 0;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-family: "Arvo", Georgia, serif;
+    font-size: 0.78rem;
+    text-align: center;
+    border: 1.5px solid;
+    line-height: 1.35;
+}
+.o_split_kact_pill b {
+    font-weight: 700;
+}
+.o_split_kact_planned .o_split_kact_ico {
+    color: #3e9b48;
+}
+.o_split_kact_planned .o_split_kact_pill {
+    background: #cdebcb;
+    border-color: #3e9b48;
+    color: #1f5a27;
+}
+.o_split_kact_today .o_split_kact_ico {
+    color: #d99a12;
+}
+.o_split_kact_today .o_split_kact_pill {
+    background: #fcebb4;
+    border-color: #d99a12;
+    color: #7a5200;
+}
+.o_split_kact_overdue .o_split_kact_ico {
+    color: #c9443a;
+}
+.o_split_kact_overdue .o_split_kact_pill {
+    background: #f8d3cf;
+    border-color: #c9443a;
+    color: #842019;
+}
+.o_split_kact_none .o_split_kact_ico {
+    color: #c9443a;
+}
+.o_split_kact_none .o_split_kact_pill {
+    background: transparent;
+    border-style: dashed;
+    border-color: #c9443a;
+    color: #842019;
+}
+
+/* ---------- GIF no cabeçalho de colunas específicas ---------- */
+/* a coluna é achada pelo nome da etapa (o id muda de base para base) */
+.o_kanban_header[data-split-stage-name="✉️ em contato"] .o_column_title::after {
+    content: "";
+    flex: 0 0 58px;
+    width: 58px;
+    height: 60px;
+    margin: -10px 0 -22px auto;
+    background: url(/split_crm_identidade/static/src/img/split_em_contato.gif) center /
+        contain no-repeat;
+}
