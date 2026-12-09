@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Telas próprias da Split: herdam as telas padrão do CRM e acrescentam a classe o_split_crm, que liga o CSS -->
+    <record id="split_crm_lead_kanban" model="ir.ui.view">
+        <field name="name">split.crm.lead.kanban</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads" />
+        <field name="mode">primary</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <xpath expr="/kanban" position="attributes">
+                <attribute name="class" add="o_split_crm" separator=" " />
+            </xpath>
+        </field>
+    </record>
+    <record id="split_crm_lead_list" model="ir.ui.view">
+        <field name="name">split.crm.lead.list</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_oppor" />
+        <field name="mode">primary</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <xpath expr="/list" position="attributes">
+                <attribute name="class" add="o_split_crm" separator=" " />
+            </xpath>
+        </field>
+    </record>
+    <record id="split_crm_lead_form" model="ir.ui.view">
+        <field name="name">split.crm.lead.form</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form" />
+        <field name="mode">primary</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <xpath expr="/form" position="attributes">
+                <attribute name="class" add="o_split_crm" separator=" " />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Card do kanban: logo, estrelas, empresa ou pessoa e balão da próxima atividade -->
+    <record id="split_crm_lead_kanban_card" model="ir.ui.view">
+        <field name="name">split.crm.lead.kanban.card</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="split_crm_lead_kanban" />
+        <field name="mode">extension</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//kanban" position="inside">
+                    <field name="x_split_cliente_empresa" />
+                    <field name="activity_state" />
+                    <field name="activity_type_id" />
+                    <field name="activity_date_deadline" />
+                    <field name="activity_type_icon" />
+                    <field name="partner_name" />
+                    <field name="x_split_pipeline" />
+                </xpath>
+                <xpath
+                    expr="//t[@t-name='card']/field[@name='name']"
+                    position="replace"
+                >
+                    <div class="o_split_kcard_head">
+                        <div class="o_split_kcard_logo">
+                            <div
+                                t-if="record.partner_id.raw_value"
+                                class="o_split_avatar o_split_avatar_k"
+                            >
+                                <field
+                                    name="x_split_logo_empresa"
+                                    widget="image"
+                                    class="o_split_logo"
+                                    options="{'size': [48, 48]}"
+                                />
+                                <field
+                                    name="x_split_foto_pessoa"
+                                    widget="image"
+                                    class="o_split_foto"
+                                    options="{'size': [24, 24]}"
+                                    invisible="x_split_cliente_empresa or not x_split_foto_pessoa"
+                                />
+                            </div>
+                            <div t-else="" class="o_split_logo_vazio">
+                                <i class="fa fa-building-o" title="Sem logo" />
+                            </div>
+                        </div>
+                        <div class="o_split_kcard_main">
+                            <div class="o_split_kcard_title">
+                                <field class="fw-bold fs-5" name="name" />
+                            </div>
+                            <div
+                                class="o_split_kcard_cli"
+                                style="font-size: 0.76rem; display: flex; gap: 4px; align-items: baseline;"
+                            >
+                                <span
+                                    t-if="record.partner_id.raw_value"
+                                    class="o_split_kemoji"
+                                    t-esc="record.x_split_cliente_empresa.raw_value ? '🏢' : '👤'"
+                                />
+                                <span
+                                    t-if="!record.partner_id.raw_value and record.partner_name.raw_value"
+                                    class="o_split_kcli_txt"
+                                    t-esc="record.partner_name.value"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </xpath>
+                <xpath expr="//div[hasclass('o_split_kcard_title')]" position="inside">
+                    <xpath expr="//footer//field[@name='priority']" position="move" />
+                </xpath>
+                <xpath expr="//div[hasclass('o_split_kcard_cli')]" position="inside">
+                    <xpath
+                        expr="//t[@t-name='card']/field[@name='partner_id']"
+                        position="move"
+                    />
+                </xpath>
+                <xpath expr="//t[@t-name='card']/footer" position="before">
+                    <div
+                        t-attf-class="o_split_kact o_split_kact_#{record.activity_state.raw_value || 'none'}"
+                    >
+                        <span class="o_split_kact_ico" style="font-size: 19px;" />
+                        <span
+                            t-if="record.active.raw_value and record.probability.raw_value lt 100"
+                            class="o_split_kact_pill"
+                        >
+                            <t t-if="record.activity_state.raw_value">
+                                <b t-esc="record.activity_type_id.value" />
+                                <t
+                                    t-if="record.activity_state.raw_value == 'today'"
+                                > · hoje</t>
+                                <t
+                                    t-elif="record.activity_state.raw_value == 'overdue'"
+                                > · atrasada desde <t
+                                    t-esc="(record.activity_date_deadline.value || '').slice(0, 5)"
+                                /></t>
+                                <t t-else=""> · <t
+                                    t-esc="(record.activity_date_deadline.value || '').slice(0, 5)"
+                                /></t>
+                            </t>
+                            <b t-else="">sem próxima ação</b>
+                        </span>
+                    </div>
+                </xpath>
+                <xpath expr="//span[hasclass('o_split_kact_ico')]" position="inside">
+                    <xpath
+                        expr="//footer//field[@name='activity_ids']"
+                        position="move"
+                    />
+                </xpath>
+                <xpath expr="//t[@t-name='card']/footer" position="attributes">
+                    <attribute
+                        name="t-if"
+                    >record.x_split_pipeline.raw_value != 'eventos'</attribute>
+                </xpath>
+                <xpath
+                    expr="//div[hasclass('o_split_kcard_cli')]/field[@name='partner_id']"
+                    position="attributes"
+                >
+                    <attribute name="class">text-truncate min-w-0</attribute>
+                </xpath>
+            </data>
+        </field>
+    </record>
+
+    <!-- Ficha: logo da empresa com a foto da pessoa antes do nome do card -->
+    <record id="split_crm_lead_form_avatar" model="ir.ui.view">
+        <field name="name">split.crm.lead.form.avatar</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form" />
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <data>
+                <xpath
+                    expr="//div[hasclass('oe_title')]/h1/field[@name='name']"
+                    position="before"
+                >
+                    <div class="o_split_avatar" invisible="not partner_id">
+                        <field name="x_split_cliente_empresa" invisible="1" />
+                        <field
+                            name="x_split_logo_empresa"
+                            widget="image"
+                            class="o_split_logo"
+                            readonly="1"
+                            options="{'size': [64, 64]}"
+                        />
+                        <field
+                            name="x_split_foto_pessoa"
+                            widget="image"
+                            class="o_split_foto"
+                            readonly="1"
+                            options="{'size': [30, 30]}"
+                            invisible="x_split_cliente_empresa or not x_split_foto_pessoa"
+                        />
+                    </div>
+                </xpath>
+            </data>
+        </field>
+    </record>
+
+    <!-- Os botões das pipelines abrem as telas da Split -->
+    <record id="awv_eventos_kanban" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="split_crm_lead_kanban" />
+        <field name="act_window_id" ref="split_crm_pipelines.action_eventos" />
+    </record>
+    <record id="awv_eventos_list" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="split_crm_lead_list" />
+        <field name="act_window_id" ref="split_crm_pipelines.action_eventos" />
+    </record>
+    <record id="awv_eventos_form" model="ir.actions.act_window.view">
+        <field name="sequence">3</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="split_crm_lead_form" />
+        <field name="act_window_id" ref="split_crm_pipelines.action_eventos" />
+    </record>
+    <record id="awv_intake_kanban" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="split_crm_lead_kanban" />
+        <field name="act_window_id" ref="split_crm_pipelines.action_intake" />
+    </record>
+    <record id="awv_intake_list" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="split_crm_lead_list" />
+        <field name="act_window_id" ref="split_crm_pipelines.action_intake" />
+    </record>
+    <record id="awv_intake_form" model="ir.actions.act_window.view">
+        <field name="sequence">3</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="split_crm_lead_form" />
+        <field name="act_window_id" ref="split_crm_pipelines.action_intake" />
+    </record>
+    <record id="awv_servicos_kanban" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="split_crm_lead_kanban" />
+        <field name="act_window_id" ref="split_crm_pipelines.action_servicos" />
+    </record>
+    <record id="awv_servicos_list" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="split_crm_lead_list" />
+        <field name="act_window_id" ref="split_crm_pipelines.action_servicos" />
+    </record>
+    <record id="awv_servicos_form" model="ir.actions.act_window.view">
+        <field name="sequence">3</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="split_crm_lead_form" />
+        <field name="act_window_id" ref="split_crm_pipelines.action_servicos" />
+    </record>
+    <record id="awv_pi_kanban" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="split_crm_lead_kanban" />
+        <field name="act_window_id" ref="split_crm_pipelines.action_pi" />
+    </record>
+    <record id="awv_pi_list" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="split_crm_lead_list" />
+        <field name="act_window_id" ref="split_crm_pipelines.action_pi" />
+    </record>
+    <record id="awv_pi_form" model="ir.actions.act_window.view">
+        <field name="sequence">3</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="split_crm_lead_form" />
+        <field name="act_window_id" ref="split_crm_pipelines.action_pi" />
+    </record>
+    <record id="awv_oportunidades_kanban" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="split_crm_lead_kanban" />
+        <field name="act_window_id" ref="split_crm_pipelines.action_oportunidades" />
+    </record>
+    <record id="awv_oportunidades_list" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="split_crm_lead_list" />
+        <field name="act_window_id" ref="split_crm_pipelines.action_oportunidades" />
+    </record>
+    <record id="awv_oportunidades_form" model="ir.actions.act_window.view">
+        <field name="sequence">3</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="split_crm_lead_form" />
+        <field name="act_window_id" ref="split_crm_pipelines.action_oportunidades" />
+    </record>
+    <record id="split_crm_pipelines.action_eventos" model="ir.actions.act_window">
+        <field name="view_id" ref="split_crm_lead_kanban" />
+    </record>
+    <record id="split_crm_pipelines.action_intake" model="ir.actions.act_window">
+        <field name="view_id" ref="split_crm_lead_kanban" />
+    </record>
+    <record id="split_crm_pipelines.action_servicos" model="ir.actions.act_window">
+        <field name="view_id" ref="split_crm_lead_kanban" />
+    </record>
+    <record id="split_crm_pipelines.action_pi" model="ir.actions.act_window">
+        <field name="view_id" ref="split_crm_lead_kanban" />
+    </record>
+    <record id="split_crm_pipelines.action_oportunidades" model="ir.actions.act_window">
+        <field name="view_id" ref="split_crm_lead_kanban" />
+    </record>
+</odoo>

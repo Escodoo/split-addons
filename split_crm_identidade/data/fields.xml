@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Campos só de exibição: logo da empresa, foto da pessoa, empresa ou pessoa -->
+    <record id="field_crm_lead__x_split_logo_empresa" model="ir.model.fields">
+        <field name="name">x_split_logo_empresa</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">binary</field>
+        <field name="field_description">Logo da empresa</field>
+        <field name="related">partner_id.commercial_partner_id.avatar_128</field>
+        <field name="readonly" eval="True" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_crm_lead__x_split_foto_pessoa" model="ir.model.fields">
+        <field name="name">x_split_foto_pessoa</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">binary</field>
+        <field name="field_description">Foto do contato</field>
+        <field name="related">partner_id.image_128</field>
+        <field name="readonly" eval="True" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+    </record>
+    <record id="field_crm_lead__x_split_cliente_empresa" model="ir.model.fields">
+        <field name="name">x_split_cliente_empresa</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">manual</field>
+        <field name="ttype">boolean</field>
+        <field name="field_description">Cliente é empresa</field>
+        <field name="related">partner_id.is_company</field>
+        <field name="readonly" eval="True" />
+        <field name="store" eval="False" />
+        <field name="copied" eval="False" />
+    </record>
+</odoo>

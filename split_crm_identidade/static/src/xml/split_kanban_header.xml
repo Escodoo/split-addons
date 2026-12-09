@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <!-- marca o cabeçalho de cada coluna com o id e o nome da etapa, para o CSS poder enfeitar colunas específicas -->
+    <t t-inherit="web.KanbanHeader" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_kanban_header')]" position="attributes">
+            <attribute name="t-att-data-split-stage">group.value</attribute>
+            <attribute name="t-att-data-split-stage-name">group.displayName</attribute>
+        </xpath>
+    </t>
+    <!-- o CRM usa uma cópia própria do cabeçalho, que não herda a extensão acima -->
+    <t t-inherit="crm.CrmKanbanHeader" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_kanban_header')]" position="attributes">
+            <attribute name="t-att-data-split-stage">group.value</attribute>
+            <attribute name="t-att-data-split-stage-name">group.displayName</attribute>
+        </xpath>
+    </t>
+</templates>
