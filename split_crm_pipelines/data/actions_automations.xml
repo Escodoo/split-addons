@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Ações de servidor e automações. Nada aqui usa id fixo: etapa e telas são achadas pelo código do módulo. -->
+<odoo>
+    <!-- Botões: mudar status (leads) e fechar trabalho (Serviços) -->
+    <record id="action_mudar_status" model="ir.actions.server">
+        <field name="name">Mudar status (lead)</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">code</field>
+        <field name="code">action = {
+    'type': 'ir.actions.act_window',
+    'name': 'Mudar status',
+    'res_model': 'crm.lead',
+    'res_id': record.id,
+    'view_mode': 'form',
+    'views': [[env.ref('split_crm_pipelines.view_lead_mudar_status_dialog').id, 'form']],
+    'target': 'new',
+}</field>
+    </record>
+    <record id="action_fechar_trabalho_abrir" model="ir.actions.server">
+        <field name="name">Split · Abrir pop-up Fechar trabalho</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">code</field>
+        <field name="code">action = {
+    'type': 'ir.actions.act_window',
+    'name': '🏁 Fechar trabalho',
+    'res_model': 'crm.lead',
+    'res_id': record.id,
+    'view_mode': 'form',
+    'views': [[env.ref('split_crm_pipelines.view_lead_fechar_trabalho').id, 'form']],
+    'target': 'new',
+    'context': {'dialog_size': 'large'},
+}</field>
+    </record>
+    <record id="action_fechar_trabalho_confirmar" model="ir.actions.server">
+        <field name="name">Split · Confirmar Fechar trabalho</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">code</field>
+        <field
+            name="code"
+        >etapa = env['crm.stage'].search([('x_split_cria_projeto', '=', True), ('team_id', 'in', [record.team_id.id, False])], limit=1)
+if not etapa:
+    raise UserError('Nenhuma etapa desta pipeline está marcada como "Cria projeto ao entrar".')
+if record.stage_id != etapa:
+    record.write({'stage_id': etapa.id})
+if not record.x_project_id:
+    env.ref('split_crm_pipelines.action_criar_projeto').with_context(active_model='crm.lead', active_id=record.id, active_ids=record.ids).run()
+action = {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {'title': 'Projeto criado', 'message': (record.x_project_id.name or '') + ' já está em Projetos.', 'type': 'success', 'sticky': False, 'next': {'type': 'ir.actions.act_window_close'}}}</field>
+    </record>
+
+    <!-- Automações -->
+    <record id="automation_trabalho_fechado" model="base.automation">
+        <field name="name">Split · Serviços: trabalho fechado cria projeto</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="trigger">on_create_or_write</field>
+        <field
+            name="trigger_field_ids"
+            eval="[(6, 0, [ref('crm.field_crm_lead__stage_id')])]"
+        />
+        <field
+            name="filter_pre_domain"
+        >[("stage_id.x_split_cria_projeto", "=", False)]</field>
+        <field
+            name="filter_domain"
+        >[("stage_id.x_split_cria_projeto", "=", True), ("x_project_id", "=", False)]</field>
+        <field name="active" eval="True" />
+    </record>
+    <record id="action_criar_projeto" model="ir.actions.server">
+        <field name="name">Criar projeto a partir do card</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">code</field>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_trabalho_fechado" />
+        <field name="code">for rec in records:
+    if rec.x_project_id:
+        continue
+    falta = []
+    if not rec.partner_id:
+        falta.append('Contato vinculado')
+    ano = (rec.x_ano or '').strip()
+    if len(ano) != 4 or not ano.isdigit():
+        falta.append('Ano (4 dígitos)')
+    if not rec.x_cliente_aprova_id:
+        falta.append('Cliente que aprova')
+    elif not rec.x_cliente_aprova_id.x_sigla:
+        falta.append('Sigla de quem aprova')
+    if not rec.x_cliente_paga_id:
+        falta.append('Cliente que paga')
+    elif not rec.x_cliente_paga_id.x_sigla:
+        falta.append('Sigla de quem paga')
+    if not rec.x_projeto_nome:
+        falta.append('Nome completo do projeto')
+    if not rec.x_nome_fora_padrao:
+        if not rec.x_projeto_sigla:
+            falta.append('Projeto (sigla)')
+        if not rec.x_objeto:
+            falta.append('Objeto')
+        if not rec.x_numero_objeto:
+            falta.append('Número do objeto')
+    elif not rec.x_nome_manual:
+        falta.append('Nome oficial (manual)')
+    if not rec.x_valor_total or rec.x_valor_total &lt;= 0:
+        falta.append('Valor total')
+    if falta:
+        raise UserError('Para fechar o trabalho "%s" ainda falta: %s.\n\nAbra o card e use o botão 🏁 Fechar trabalho para preencher e confirmar.' % (rec.name, ', '.join(falta)))
+    proj = env['project.project'].create({'name': rec.x_codigo, 'partner_id': rec.partner_id.id, 'x_lead_id': rec.id, 'user_id': rec.user_id.id or False})
+    rec.write({'x_project_id': proj.id})
+    rec.message_post(body='🎬 Projeto criado em Projetos: %s' % proj.name)
+    proj.message_post(body='🎬 Projeto criado a partir do card "%s" (CRM · Serviços).' % rec.name)</field>
+    </record>
+    <record id="automation_card_projeto" model="base.automation">
+        <field name="name">Split · Card → Projeto: nome oficial e contato</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="trigger">on_create_or_write</field>
+        <field
+            name="trigger_field_ids"
+            eval="[(6, 0, [ref('crm.field_crm_lead__partner_id'), ref('split_crm_pipelines.field_crm_lead__x_ano'), ref('split_crm_pipelines.field_crm_lead__x_cliente_aprova_id'), ref('split_crm_pipelines.field_crm_lead__x_cliente_paga_id'), ref('split_crm_pipelines.field_crm_lead__x_nome_fora_padrao'), ref('split_crm_pipelines.field_crm_lead__x_nome_manual'), ref('split_crm_pipelines.field_crm_lead__x_numero_objeto'), ref('split_crm_pipelines.field_crm_lead__x_objeto'), ref('split_crm_pipelines.field_crm_lead__x_projeto_sigla')])]"
+        />
+        <field name="filter_domain">[("x_project_id", "!=", False)]</field>
+        <field name="active" eval="True" />
+    </record>
+    <record id="action_sync_card_projeto" model="ir.actions.server">
+        <field name="name">Atualizar projeto pelo card</field>
+        <field name="model_id" ref="crm.model_crm_lead" />
+        <field name="state">code</field>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_card_projeto" />
+        <field name="code">for rec in records:
+    p = rec.x_project_id
+    if not p:
+        continue
+    vals = {}
+    if rec.x_codigo and p.name != rec.x_codigo:
+        vals['name'] = rec.x_codigo
+    if p.partner_id != rec.partner_id:
+        vals['partner_id'] = rec.partner_id.id
+    if vals:
+        p.write(vals)</field>
+    </record>
+    <record id="automation_projeto_card" model="base.automation">
+        <field name="name">Split · Projeto → Card: contato</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="trigger">on_create_or_write</field>
+        <field
+            name="trigger_field_ids"
+            eval="[(6, 0, [ref('project.field_project_project__partner_id')])]"
+        />
+        <field name="filter_domain">[("x_lead_id", "!=", False)]</field>
+        <field name="active" eval="True" />
+    </record>
+    <record id="action_sync_projeto_card" model="ir.actions.server">
+        <field name="name">Atualizar card pelo projeto</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">code</field>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_projeto_card" />
+        <field name="code">for p in records:
+    if p.x_lead_id and p.x_lead_id.partner_id != p.partner_id:
+        p.x_lead_id.write({'partner_id': p.partner_id.id})</field>
+    </record>
+    <record id="automation_sigla" model="base.automation">
+        <field name="name">Split · Sigla do contato → nome dos projetos</field>
+        <field name="model_id" ref="base.model_res_partner" />
+        <field name="trigger">on_create_or_write</field>
+        <field
+            name="trigger_field_ids"
+            eval="[(6, 0, [ref('split_crm_pipelines.field_res_partner__x_sigla')])]"
+        />
+        <field name="active" eval="True" />
+    </record>
+    <record id="action_sync_sigla" model="ir.actions.server">
+        <field name="name">Renomear projetos pela sigla</field>
+        <field name="model_id" ref="base.model_res_partner" />
+        <field name="state">code</field>
+        <field name="usage">base_automation</field>
+        <field name="base_automation_id" ref="automation_sigla" />
+        <field
+            name="code"
+        >leads = env['crm.lead'].search(['|', ('x_cliente_aprova_id', 'in', records.ids), ('x_cliente_paga_id', 'in', records.ids), ('x_project_id', '!=', False)])
+for rec in leads:
+    if rec.x_codigo and rec.x_project_id.name != rec.x_codigo:
+        rec.x_project_id.write({'name': rec.x_codigo})</field>
+    </record>
+</odoo>

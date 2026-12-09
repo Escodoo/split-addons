@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Só carrega numa base criada com dados de demonstração. Tudo aqui é fictício. -->
+    <record id="demo_campanha" model="utm.campaign">
+        <field name="name">🎫 EVENTO DEMO 2026</field>
+    </record>
+
+    <record id="demo_aurora" model="res.partner">
+        <field name="name">Estúdio Aurora (demo)</field>
+        <field name="is_company" eval="True" />
+        <field name="x_sigla">AUR</field>
+        <field name="country_id" ref="base.br" />
+    </record>
+    <record id="demo_aurora_lia" model="res.partner">
+        <field name="name">Lia Torres (demo)</field>
+        <field name="parent_id" ref="demo_aurora" />
+        <field name="function">Produtora executiva</field>
+    </record>
+    <record id="demo_nimbus" model="res.partner">
+        <field name="name">Nimbus Games (demo)</field>
+        <field name="is_company" eval="True" />
+        <field name="x_sigla">NMB</field>
+        <field name="country_id" ref="base.ca" />
+    </record>
+    <record id="demo_carrossel" model="res.partner">
+        <field name="name">Carrossel Kids (demo)</field>
+        <field name="is_company" eval="True" />
+        <field name="x_sigla">CRK</field>
+        <field name="country_id" ref="base.us" />
+    </record>
+
+    <!-- EVENTOS -->
+    <record id="demo_lead_evento_mapeado" model="crm.lead">
+        <field name="name">Nimbus Games</field>
+        <field name="type">lead</field>
+        <field name="team_id" ref="team_eventos" />
+        <field name="stage_id" ref="stage_eventos_mapeado" />
+        <field name="partner_id" ref="demo_nimbus" />
+        <field name="contact_name">Sam Okafor</field>
+        <field name="function">Head of Partnerships</field>
+        <field name="medium_id" ref="utm_medium_evento" />
+        <field name="source_id" ref="utm_source_scout_no_site" />
+        <field name="campaign_id" ref="demo_campanha" />
+        <field name="priority">2</field>
+        <field name="x_scout_id">1</field>
+        <field name="x_scout_rodada">1</field>
+        <field name="x_scout_segmento">Publisher de jogos</field>
+        <field name="x_scout_corte">Passou</field>
+        <field name="x_scout_tier">medio</field>
+        <field name="x_scout_encaixe">2 · publica jogos com arte 2D</field>
+        <field name="x_scout_momento">1 · fechou a lista de 2026</field>
+        <field name="x_scout_pessoa">2 · decide parcerias de arte</field>
+        <field name="x_scout_acesso">1 · aceita reunião pela plataforma</field>
+        <field name="x_scout_acao">Pedir reunião de 20 min com o reel de jogos.</field>
+        <field
+            name="x_scout_analise"
+        ><![CDATA[<p><b>HISTÓRICO:</b> exemplo fictício.</p><p><b>O QUE BUSCAM:</b> estúdio de arte 2D para o próximo lançamento.</p>]]></field>
+    </record>
+    <record id="demo_lead_evento_contato" model="crm.lead">
+        <field name="name">Carrossel Kids</field>
+        <field name="type">lead</field>
+        <field name="team_id" ref="team_eventos" />
+        <field name="stage_id" ref="stage_eventos_em_contato" />
+        <field name="partner_id" ref="demo_carrossel" />
+        <field name="medium_id" ref="utm_medium_evento" />
+        <field name="campaign_id" ref="demo_campanha" />
+        <field name="priority">3</field>
+        <field name="x_scout_tier">alto</field>
+        <field name="tag_ids" eval="[(6, 0, [ref('tag_reuniu_no_evento')])]" />
+    </record>
+    <record id="demo_atividade_contato" model="mail.activity">
+        <field name="res_model_id" ref="crm.model_crm_lead" />
+        <field name="res_id" ref="demo_lead_evento_contato" />
+        <field name="activity_type_id" ref="activity_responder" />
+        <field name="user_id" ref="base.user_admin" />
+        <field
+            name="date_deadline"
+            eval="(DateTime.today() + relativedelta(days=1)).strftime('%Y-%m-%d')"
+        />
+    </record>
+
+    <!-- INTAKE -->
+    <record id="demo_lead_intake" model="crm.lead">
+        <field name="name">Série de animação Aurora</field>
+        <field name="type">lead</field>
+        <field name="team_id" ref="team_intake" />
+        <field name="stage_id" ref="stage_intake_abordagem" />
+        <field name="partner_id" ref="demo_aurora" />
+        <field name="contact_name">Lia Torres</field>
+        <field name="priority">2</field>
+    </record>
+
+    <!-- SERVIÇOS -->
+    <record id="demo_lead_servicos_estimativa" model="crm.lead">
+        <field name="name">Clipe Carrossel</field>
+        <field name="type">opportunity</field>
+        <field name="team_id" ref="sales_team.team_sales_department" />
+        <field name="stage_id" ref="stage_servicos_estimativa" />
+        <field name="partner_id" ref="demo_carrossel" />
+        <field name="x_ano">2026</field>
+        <field name="x_cliente_aprova_id" ref="demo_carrossel" />
+        <field name="x_cliente_paga_id" ref="demo_carrossel" />
+        <field name="x_projeto_nome">Clipe da Carrossel</field>
+        <field name="x_projeto_sigla">CLIPCRK</field>
+        <field name="x_objeto">clipe</field>
+        <field name="x_numero_objeto">1</field>
+    </record>
+    <!-- Card fechado: a automação confere os dados e cria o projeto sozinha -->
+    <record id="demo_lead_servicos_fechado" model="crm.lead">
+        <field name="name">Teaser Aurora</field>
+        <field name="type">opportunity</field>
+        <field name="team_id" ref="sales_team.team_sales_department" />
+        <field name="stage_id" ref="stage_servicos_fechado" />
+        <field name="partner_id" ref="demo_aurora" />
+        <field name="x_ano">2026</field>
+        <field name="x_cliente_aprova_id" ref="demo_aurora" />
+        <field name="x_cliente_paga_id" ref="demo_nimbus" />
+        <field name="x_projeto_nome">Teaser do Estúdio Aurora</field>
+        <field name="x_projeto_sigla">TSRAUR</field>
+        <field name="x_objeto">teaser</field>
+        <field name="x_numero_objeto">1</field>
+        <field name="x_moeda">usd</field>
+        <field name="x_valor_total">12000</field>
+    </record>
+    <!-- Parcelas e dados de contrato do projeto que a automação acabou de criar -->
+    <record id="demo_action_parcelas" model="ir.actions.server">
+        <field name="name">Split demo: parcelas do projeto</field>
+        <field name="model_id" ref="project.model_project_project" />
+        <field name="state">code</field>
+        <field
+            name="code"
+        >lead = env.ref('split_crm_pipelines.demo_lead_servicos_fechado')
+# On a regular install the automations are not hooked yet, so create the project here
+if not lead.x_project_id:
+    env.ref('split_crm_pipelines.action_criar_projeto').with_context(active_model='crm.lead', active_id=lead.id, active_ids=lead.ids).run()
+proj = lead.x_project_id
+hoje = datetime.date.today()
+if proj and not proj.x_parcela_ids:
+    proj.write({
+        'x_perfil': 'pequeno',
+        'x_classificacao': 'internacional',
+        'date_start': hoje,
+        'date': hoje + datetime.timedelta(days=90),
+        'x_parcela_ids': [
+            (0, 0, {'x_name': '1ª parcela, assinatura', 'x_sequence': 1, 'x_valor': 6000, 'x_vencimento': hoje + datetime.timedelta(days=15)}),
+            (0, 0, {'x_name': '2ª parcela, entrega', 'x_sequence': 2, 'x_valor': 6000, 'x_vencimento': hoje + datetime.timedelta(days=75)}),
+        ],
+    })</field>
+    </record>
+    <function
+        model="ir.actions.server"
+        name="run"
+        eval="[[ref('demo_action_parcelas')]]"
+    />
+
+    <!-- PIs -->
+    <record id="demo_lead_pi" model="crm.lead">
+        <field name="name">Longa autoral (demo)</field>
+        <field name="type">opportunity</field>
+        <field name="team_id" ref="team_pi" />
+        <field name="stage_id" ref="stage_pi_escopo" />
+        <field name="partner_id" ref="demo_nimbus" />
+    </record>
+</odoo>
