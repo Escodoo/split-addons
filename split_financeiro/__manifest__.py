@@ -6,7 +6,7 @@
     "category": "Accounting",
     "author": "Split Studio, Escodoo",
     "website": "https://github.com/Escodoo/split-addons",
-    "license": "LGPL-3",
+    "license": "AGPL-3",
     "depends": [
         "account",
         "account_reconcile_oca",
