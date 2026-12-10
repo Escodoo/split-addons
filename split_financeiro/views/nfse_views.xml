@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="split_nfse_view_list" model="ir.ui.view">
+        <field name="name">split.nfse.list</field>
+        <field name="model">split.nfse</field>
+        <field name="arch" type="xml">
+            <list
+                create="0"
+                decoration-warning="estado == 'escolher'"
+                decoration-danger="estado == 'sem_linha'"
+                decoration-muted="estado in ('vinculada', 'manual')"
+            >
+                <header>
+                    <button
+                        name="action_procurar_de_novo"
+                        type="object"
+                        string="Procurar linhas de novo"
+                    />
+                </header>
+                <field
+                    name="estado"
+                    widget="badge"
+                    decoration-success="estado == 'vinculada'"
+                    decoration-warning="estado == 'escolher'"
+                    decoration-danger="estado == 'sem_linha'"
+                />
+                <field name="name" />
+                <field name="emissao" />
+                <field name="competencia" />
+                <field name="nome_prestador" />
+                <field name="cnpj_prestador" />
+                <field name="cnpj_tomador" optional="show" />
+                <field name="valor_bruto" sum="Bruto" />
+                <field name="valor_liquido" sum="Líquido" />
+                <field name="retencoes" optional="show" />
+                <field name="motivo" optional="show" />
+                <field name="move_id" optional="show" />
+            </list>
+        </field>
+    </record>
+    <record id="split_nfse_view_form" model="ir.ui.view">
+        <field name="name">split.nfse.form</field>
+        <field name="model">split.nfse</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button
+                        name="action_vincular_escolhidas"
+                        type="object"
+                        string="Vincular às linhas abaixo"
+                        class="btn-primary"
+                        invisible="estado not in ('escolher', 'sem_linha')"
+                    />
+                    <button
+                        name="action_procurar_de_novo"
+                        type="object"
+                        string="Procurar de novo"
+                        invisible="estado not in ('escolher', 'sem_linha')"
+                    />
+                    <button
+                        name="action_criar_conta"
+                        type="object"
+                        string="Criar conta a pagar"
+                        class="btn-primary"
+                        invisible="estado != 'vinculada' or move_id"
+                    />
+                    <field name="estado" widget="statusbar" />
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>NF <field name="name" /></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="nome_prestador" />
+                            <field name="cnpj_prestador" />
+                            <field name="cnpj_tomador" />
+                            <field name="emissao" />
+                            <field name="competencia" />
+                            <field name="codigo_tributacao" />
+                        </group>
+                        <group>
+                            <field name="valor_bruto" />
+                            <field name="ret_iss" />
+                            <field name="ret_irrf" />
+                            <field name="ret_pcc" />
+                            <field name="ret_inss" />
+                            <field name="valor_liquido" />
+                            <field name="move_id" />
+                            <field name="arquivo" filename="arquivo_nome" />
+                            <field name="arquivo_nome" invisible="1" />
+                        </group>
+                    </group>
+                    <field name="motivo" invisible="not motivo" class="text-warning" />
+                    <separator
+                        string="Linhas possíveis (deixe só as desta nota e clique em Vincular)"
+                        invisible="estado not in ('escolher', 'sem_linha')"
+                    />
+                    <field
+                        name="candidatas_ids"
+                        invisible="estado not in ('escolher', 'sem_linha')"
+                    >
+                        <list>
+                            <field name="status" />
+                            <field name="mes" />
+                            <field name="budget" />
+                            <field name="nome" />
+                            <field name="valor_bruto" sum="Soma" />
+                            <field name="tomador_id" />
+                        </list>
+                    </field>
+                    <separator
+                        string="Linhas vinculadas"
+                        invisible="estado not in ('vinculada', 'manual')"
+                    />
+                    <field
+                        name="linha_ids"
+                        invisible="estado not in ('vinculada', 'manual')"
+                    >
+                        <list>
+                            <field name="mes" />
+                            <field name="budget" />
+                            <field name="nome" />
+                            <field name="valor_bruto" />
+                            <field name="valor_liquido" />
+                        </list>
+                    </field>
+                    <separator string="Descrição do serviço" />
+                    <field name="descricao" nolabel="1" />
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+    <record id="split_nfse_action" model="ir.actions.act_window">
+        <field name="name">Notas fiscais recebidas</field>
+        <field name="res_model">split.nfse</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="split_nfse_import_view_form" model="ir.ui.view">
+        <field name="name">split.nfse.import.form</field>
+        <field name="model">split.nfse.import</field>
+        <field name="arch" type="xml">
+            <form string="Importar XML de notas">
+                <group invisible="resultado">
+                    <field name="arquivos" widget="many2many_binary" />
+                </group>
+                <p class="text-muted" invisible="resultado">
+                    Escolha um ou vários XML de NFS-e (padrão nacional). Cada nota é ligada à linha da
+                    Equipe Folha pelo CNPJ do prestador, CNPJ do tomador, valor e mês, e já vira conta a
+                    pagar com as retenções. Importar a mesma nota de novo não duplica.
+                </p>
+                <field name="resultado" invisible="not resultado" nolabel="1" />
+                <footer>
+                    <button
+                        name="action_importar"
+                        type="object"
+                        string="Importar"
+                        class="btn-primary"
+                        invisible="resultado"
+                    />
+                    <button string="Fechar" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="split_nfse_import_action" model="ir.actions.act_window">
+        <field name="name">Importar XML de notas</field>
+        <field name="res_model">split.nfse.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Nota só em PDF: registrar na própria linha da folha -->
+    <record id="split_folha_linha_view_form_nf" model="ir.ui.view">
+        <field name="name">split.folha.linha.form.nf</field>
+        <field name="model">split.folha.linha</field>
+        <field name="inherit_id" ref="split_financeiro.split_folha_linha_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button
+                    name="action_nf_manual"
+                    type="object"
+                    string="Registrar nota manual (PDF)"
+                    invisible="status not in ('liberado', 'email')"
+                />
+            </xpath>
+            <xpath expr="//field[@name='nf_competencia']" position="after">
+                <field
+                    name="nf_liquido_manual"
+                    invisible="status not in ('liberado', 'email')"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem
+        id="split_menu_nfse_import"
+        name="Importar XML de notas"
+        parent="account.menu_finance_payables"
+        action="split_nfse_import_action"
+        sequence="5"
+    />
+    <menuitem
+        id="split_menu_nfse"
+        name="Notas fiscais recebidas"
+        parent="account.menu_finance_payables"
+        action="split_nfse_action"
+        sequence="6"
+    />
+</odoo>

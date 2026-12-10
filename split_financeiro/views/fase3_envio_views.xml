@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Cada usuário só vê os envios das empresas a que tem acesso -->
+    <record id="split_envio_brasil_regra_empresa" model="ir.rule">
+        <field name="name">Envio ao Brasil: empresas do usuário</field>
+        <field name="model_id" ref="model_split_envio_brasil" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="split_envio_brasil_linha_regra_empresa" model="ir.rule">
+        <field name="name">Linha de envio ao Brasil: empresas do usuário</field>
+        <field name="model_id" ref="model_split_envio_brasil_linha" />
+        <field name="domain_force">[('envio_id.company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- Empresa: cadastro oficial e padrões da conta a pagar à SplitBR -->
+    <record id="split_res_company_view_form_grupo" model="ir.ui.view">
+        <field name="name">res.company.form.split.grupo</field>
+        <field name="model">res.company</field>
+        <field
+            name="inherit_id"
+            ref="split_financeiro.split_res_company_view_form_fatura"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='split_assinatura']" position="after">
+                <field
+                    name="split_cadastro_oficial_id"
+                    options="{'no_create': True}"
+                    domain="[('split_cadastro_financeiro', '=', True), ('split_cadastro_interno', '=', False)]"
+                />
+                <field name="split_envio_contrato" />
+                <field
+                    name="split_envio_servico_ids"
+                    widget="many2many_tags"
+                    options="{'no_create': True}"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Cadastro: marca de cadastro interno de empresa do grupo -->
+    <record id="split_res_partner_view_form_interno" model="ir.ui.view">
+        <field name="name">res.partner.form.split.interno</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="split_financeiro.split_res_partner_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='split_razao_social']" position="after">
+                <field
+                    name="split_cadastro_interno"
+                    readonly="1"
+                    invisible="not split_cadastro_interno"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Documento: invoice sem lançamento (SplitBR), envio ao Brasil (SplitUS/SplitCA) -->
+    <record id="split_move_view_form_envio" model="ir.ui.view">
+        <field name="name">account.move.form.split.envio</field>
+        <field name="model">account.move</field>
+        <field
+            name="inherit_id"
+            ref="split_financeiro.split_move_view_form_documentos"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="split_sem_lancamento" invisible="1" />
+                <field name="split_e_invoice_exterior" invisible="1" />
+                <button
+                    name="action_split_emitir_comercial"
+                    type="object"
+                    string="Emitir invoice"
+                    class="btn-primary"
+                    groups="account.group_account_invoice"
+                    invisible="not split_sem_lancamento or split_numero_comercial"
+                    confirm="Numerar esta invoice? Ela não gera lançamento contábil nem conta a receber."
+                />
+                <button
+                    name="action_split_novo_envio"
+                    type="object"
+                    string="Novo envio ao Brasil"
+                    groups="account.group_account_invoice"
+                    invisible="not split_e_invoice_exterior or state != 'posted' or split_brasil_restante &lt;= 0"
+                />
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <div
+                    class="alert alert-info mb-0"
+                    role="alert"
+                    invisible="not split_sem_lancamento"
+                >
+                    Invoice da SplitBR: só documento comercial, <b
+                >sem lançamento contábil</b> (não gera conta a
+                    receber nem receita; quem gera é a NF e o recibo).
+                    <span invisible="not split_numero_comercial">Número: <b>
+                    <field name="split_numero_comercial" class="oe_inline" />
+                </b></span>
+                    <span
+                    invisible="split_numero_comercial"
+                >Ainda sem número: use "Emitir invoice".</span>
+                </div>
+                <div
+                    class="alert alert-warning mb-0"
+                    role="alert"
+                    invisible="not split_envio_aviso"
+                >
+                    <field name="split_envio_aviso" invisible="1" />
+                    Criada sozinha pelo envio ao Brasil, mas ficou em rascunho. Confira e confirme.
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='split_contato_nome']" position="after">
+                <field name="split_intercompany" invisible="move_type == 'entry'" />
+                <field
+                    name="split_recebimento_id"
+                    invisible="not split_recebimento_id"
+                />
+            </xpath>
+            <xpath
+                expr="//field[@name='invoice_line_ids']/list/field[@name='split_parcela']"
+                position="after"
+            >
+                <field
+                    name="split_valor_brasil"
+                    optional="show"
+                    column_invisible="parent.split_brasil_modo != 'parcial'"
+                    readonly="parent.state != 'draft'"
+                />
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page
+                    string="Brasil"
+                    name="split_brasil"
+                    invisible="not split_e_invoice_exterior"
+                >
+                    <group>
+                        <group>
+                            <field
+                                name="split_brasil_modo"
+                                readonly="state != 'draft'"
+                            />
+                            <field
+                                name="split_brasil_empresa_id"
+                                options="{'no_create': True, 'no_open': True}"
+                                invisible="split_brasil_modo == 'nao'"
+                                readonly="state != 'draft'"
+                                required="split_brasil_modo != 'nao'"
+                            />
+                        </group>
+                        <group>
+                            <field name="split_brasil_enviado" />
+                            <field name="split_brasil_restante" />
+                        </group>
+                    </group>
+                    <div
+                        class="text-muted mb-2"
+                        invisible="split_brasil_modo != 'parcial' or state != 'draft'"
+                    >
+                        Envio parcial: preencha a coluna "Vai para o Brasil" em cada linha.
+                    </div>
+                    <field name="split_brasil_envio_ids" nolabel="1">
+                        <list create="0" delete="0" decoration-muted="cancelado">
+                            <field name="data" />
+                            <field name="empresa_br_id" />
+                            <field name="numero_br" />
+                            <field name="valor_total" sum="Total" />
+                            <field name="currency_id" column_invisible="1" />
+                            <field name="aviso" optional="show" />
+                            <field name="cancelado" optional="show" />
+                            <button
+                                name="action_abrir"
+                                type="object"
+                                string="Invoice da SplitBR"
+                                icon="fa-file-text-o"
+                                context="{'alvo': 'invoice_br_id'}"
+                            />
+                            <button
+                                name="action_abrir"
+                                type="object"
+                                string="Conta a pagar"
+                                icon="fa-credit-card"
+                                context="{'alvo': 'conta_pagar_id'}"
+                            />
+                            <button
+                                name="action_desfazer"
+                                type="object"
+                                string="Desfazer"
+                                icon="fa-undo"
+                                groups="account.group_account_manager"
+                                invisible="cancelado"
+                                confirm="Desfazer este envio? A invoice da SplitBR fica cancelada (o número não volta) e a conta a pagar é cancelada."
+                            />
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Assistente: novo envio ao Brasil -->
+    <record id="split_envio_brasil_assistente_form" model="ir.ui.view">
+        <field name="name">split.envio.brasil.assistente.form</field>
+        <field name="model">split.envio.brasil.assistente</field>
+        <field name="arch" type="xml">
+            <form string="Novo envio ao Brasil">
+                <p class="text-muted">
+                    Cria a invoice da SplitBR para a SplitUS/SplitCA (sem lançamento) e a conta a pagar à SplitBR
+                    nesta empresa. Em cada linha, digite quanto vai agora (no máximo o que falta enviar).
+                </p>
+                <group>
+                    <field name="invoice_id" readonly="1" />
+                    <field
+                        name="empresa_br_id"
+                        options="{'no_create': True, 'no_open': True}"
+                    />
+                    <field name="data" />
+                </group>
+                <field name="linha_ids">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="origem_linha_id" column_invisible="1" />
+                        <field name="currency_id" column_invisible="1" />
+                        <field name="parcela" string="Projeto · parcela" />
+                        <field name="descricao" string="Serviço" />
+                        <field name="restante" />
+                        <field name="valor" />
+                    </list>
+                </field>
+                <group>
+                    <field name="total" />
+                </group>
+                <footer>
+                    <button
+                        name="action_confirmar"
+                        type="object"
+                        string="Criar envio"
+                        class="btn-primary"
+                    />
+                    <button special="cancel" string="Cancelar" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

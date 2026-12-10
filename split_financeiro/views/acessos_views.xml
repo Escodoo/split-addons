@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="split_acesso_view_list" model="ir.ui.view">
+        <field name="name">split.acesso.list</field>
+        <field name="model">split.acesso</field>
+        <field name="arch" type="xml">
+            <list string="Acessos">
+                <field name="name" />
+                <field name="login" />
+                <field name="ativo" widget="boolean" />
+                <field name="master" widget="boolean" />
+                <field name="admin_geral" widget="boolean" />
+                <field name="contatos" widget="boolean" optional="show" />
+                <field name="paineis" widget="boolean" optional="show" />
+                <field name="faturamento" optional="show" />
+            </list>
+        </field>
+    </record>
+
+    <record id="split_acesso_view_form" model="ir.ui.view">
+        <field name="name">split.acesso.form</field>
+        <field name="model">split.acesso</field>
+        <field name="arch" type="xml">
+            <form string="Acessos">
+                <header>
+                    <button
+                        name="action_tirar_acesso"
+                        type="object"
+                        string="Tirar todo o acesso ao Odoo"
+                        invisible="not id or not ativo or bloqueada or not pode_geral"
+                        confirm="A pessoa deixa de entrar no Odoo (o histórico fica). Continuar?"
+                    />
+                    <button
+                        name="action_devolver_acesso"
+                        type="object"
+                        string="Devolver o acesso"
+                        invisible="not id or ativo or not pode_geral"
+                    />
+                </header>
+                <sheet>
+                    <field name="pode_master" invisible="1" />
+                    <field name="pode_geral" invisible="1" />
+                    <field name="bloqueada" invisible="1" />
+                    <field name="master_codigo" invisible="1" />
+                    <div
+                        class="alert alert-info"
+                        role="alert"
+                        invisible="not master_codigo"
+                    >
+                        Master do código: tem sempre todos os acessos e não pode ser tirado nem arquivado.
+                    </div>
+                    <div
+                        class="alert alert-warning"
+                        role="alert"
+                        invisible="master_codigo or not bloqueada"
+                    >
+                        Master: só os masters do código (Victor e Cid) mudam os acessos desta pessoa.
+                    </div>
+                    <div
+                        class="alert alert-secondary"
+                        role="alert"
+                        invisible="not id or ativo"
+                    >
+                        Sem acesso ao Odoo (arquivado).
+                    </div>
+                    <group invisible="id">
+                        <field
+                            name="novo_email"
+                            required="not id"
+                            placeholder="nome@splitstudio.tv"
+                        />
+                        <field name="novo_nome" placeholder="Nome completo" />
+                    </group>
+                    <div class="oe_title" invisible="not id">
+                        <h1>
+                            <field name="name" readonly="1" />
+                        </h1>
+                        <field name="login" readonly="1" />
+                        <field name="ativo" invisible="1" />
+                    </div>
+                    <group name="geral" string="Geral">
+                        <field name="master" readonly="not pode_master" />
+                        <field
+                            name="admin_geral"
+                            readonly="not pode_geral or bloqueada"
+                        />
+                        <field name="contatos" readonly="not pode_geral or bloqueada" />
+                        <field name="paineis" readonly="not pode_geral or bloqueada" />
+                    </group>
+                    <group name="faturamento" string="Faturamento">
+                        <field
+                            name="faturamento"
+                            readonly="not pode_geral or bloqueada"
+                        />
+                        <field
+                            name="fin_cadastros"
+                            readonly="not pode_geral or bloqueada"
+                        />
+                        <field
+                            name="fin_pagar"
+                            readonly="not pode_geral or bloqueada"
+                        />
+                        <field
+                            name="fin_folha_liberar"
+                            readonly="not pode_geral or bloqueada"
+                        />
+                        <field
+                            name="fin_folha_financeiro"
+                            readonly="not pode_geral or bloqueada"
+                        />
+                        <field name="fin_site" readonly="not pode_geral or bloqueada" />
+                    </group>
+                    <p class="text-muted small">
+                        Master: tudo, inclusive Definições e Aplicativos (só Victor e Cid dão).
+                        Administração geral: todos os módulos e dá acessos, sem Definições.
+                        Quem está marcado num acesso mais alto já tem os de baixo.
+                    </p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="split_acesso_view_search" model="ir.ui.view">
+        <field name="name">split.acesso.search</field>
+        <field name="model">split.acesso</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="login" />
+            </search>
+        </field>
+    </record>
+
+    <record id="split_acesso_action" model="ir.actions.act_window">
+        <field name="name">Acessos</field>
+        <field name="res_model">split.acesso</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p
+                class="o_view_nocontent_smiling_face"
+            >Dê acesso ao Odoo pelo e-mail do Workspace da Split.</p>
+        </field>
+    </record>
+
+    <menuitem
+        id="split_acesso_menu_definicoes"
+        name="Acessos Split"
+        parent="base.menu_users"
+        action="split_acesso_action"
+        groups="split_financeiro.group_split_master"
+        sequence="1"
+    />
+    <menuitem
+        id="split_acesso_menu_faturamento"
+        name="Acessos"
+        parent="account.menu_finance_configuration"
+        action="split_acesso_action"
+        groups="split_financeiro.group_split_admin_geral"
+        sequence="1"
+    />
+
+    <!-- Definições › Geral: envio de e-mails (desligado enquanto o Odoo estiver na máquina local) -->
+    <record id="split_res_config_settings_emails" model="ir.ui.view">
+        <field name="name">res.config.settings.split.emails</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='general_settings']" position="inside">
+                <block title="Split" name="split_emails">
+                    <setting
+                        string="Liberar o envio de e-mails"
+                        help="Desligado: nenhum e-mail sai do Odoo (convites, avisos, senhas). Ligue só depois da hospedagem."
+                    >
+                        <field name="split_emails_liberados" />
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

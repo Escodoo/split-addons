@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- 18.0.37.2.0 — datas de pagamento, a receber gerencial da SplitBR e parcelas detalhadas -->
+    <record id="split_invoice_pagamento_cliente_regra_empresa" model="ir.rule">
+        <field name="name">Pagamento do cliente: empresas do usuário</field>
+        <field name="model_id" ref="model_split_invoice_pagamento_cliente" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="split_recebimento_br_pago_regra_empresa" model="ir.rule">
+        <field name="name">Quanto o recebimento paga: empresas do usuário</field>
+        <field name="model_id" ref="model_split_recebimento_br_pago" />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- oca-hooks:disable=xml-view-dangerous-replace-low-priority -->
+    <record id="split_move_view_form_receber_gerencial" model="ir.ui.view">
+        <field name="name">account.move.form.split.receber.gerencial</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form" />
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <!-- Data de pagamento: não se digita mais; vem da conciliação -->
+            <xpath expr="//field[@name='split_data_pagamento']" position="replace">
+                <field
+                    name="split_datas_pagamento"
+                    invisible="move_type == 'entry' or not split_datas_pagamento"
+                />
+                <field name="split_moeda_parcelas" invisible="1" />
+            </xpath>
+            <!-- Parcela do projeto: valor, invoices e situação na lista -->
+            <xpath
+                expr="//field[@name='invoice_line_ids']/list/field[@name='split_parcela_id']"
+                position="attributes"
+            >
+                <attribute name="context">{'split_parcela_detalhe': True}</attribute>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page
+                    string="Pagamentos"
+                    name="split_pagamentos_br"
+                    invisible="not split_sem_lancamento or split_situacao_gerencial in (False, 'interno')"
+                >
+                    <group>
+                        <group string="A receber (gerencial)">
+                            <field name="split_situacao_gerencial" />
+                            <field name="amount_untaxed" string="Total da invoice" />
+                            <field name="split_pago_cliente" />
+                            <field name="split_recebido_moeda" />
+                            <field name="split_recebido_reais" />
+                            <field name="split_saldo_gerencial" />
+                            <field name="split_residual_taxa" />
+                        </group>
+                        <group>
+                            <div class="text-muted" colspan="2">
+                                Invoice da SplitBR não gera lançamento contábil: é uma conta a receber só
+                                gerencial. A Split só recebeu de fato quando o dinheiro cai em reais e é ligado
+                                a esta invoice em Faturamento › Clientes › Recebimentos na SplitBR (que gera a
+                                NF e o recibo). Abaixo, anote cada pagamento que o cliente fez em dólar.
+                            </div>
+                        </group>
+                    </group>
+                    <separator string="Pagamentos do cliente (à mão)" />
+                    <field name="split_pagamento_cliente_ids">
+                        <list editable="bottom">
+                            <field name="data" />
+                            <field name="valor" sum="Total" />
+                            <field name="currency_id" column_invisible="1" />
+                            <field name="observacao" />
+                        </list>
+                    </field>
+                    <separator string="Recebido em reais (Recebimentos na SplitBR)" />
+                    <field name="split_recebimento_pago_ids" readonly="1">
+                        <list>
+                            <field name="data" />
+                            <field name="recebimento_id" />
+                            <field name="estado" />
+                            <field name="valor_moeda" sum="Total" />
+                            <field name="currency_id" column_invisible="1" />
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Recebimento: quanto o dinheiro paga de cada invoice (pagamento em partes) -->
+    <record id="split_recebimento_br_view_form_pagos" model="ir.ui.view">
+        <field name="name">split.recebimento.br.form.pagos</field>
+        <field name="model">split.recebimento.br</field>
+        <field
+            name="inherit_id"
+            ref="split_financeiro.split_recebimento_br_view_form"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='entradas']" position="before">
+                <page
+                    string="Quanto paga de cada invoice"
+                    name="pagos"
+                    invisible="not invoice_ids"
+                >
+                    <div class="text-muted mb-2">
+                        Cada invoice entra com o saldo em aberto. Se este dinheiro paga só parte, troque o valor:
+                        o resto da invoice continua em aberto para o próximo recebimento.
+                    </div>
+                    <field name="pago_ids" readonly="state != 'rascunho'">
+                        <list editable="bottom" create="0">
+                            <field name="invoice_id" readonly="1" force_save="1" />
+                            <field name="total_invoice" />
+                            <field name="valor_moeda" sum="Total" />
+                            <field name="currency_id" column_invisible="1" />
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Lista: invoices da SplitBR a receber (gerencial) -->
+    <record id="split_move_view_list_receber_br" model="ir.ui.view">
+        <field name="name">account.move.list.split.receber.br</field>
+        <field name="model">account.move</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list
+                string="Invoices da SplitBR a receber"
+                create="0"
+                decoration-danger="invoice_date_due and invoice_date_due &lt; current_date"
+            >
+                <field name="company_id" optional="show" />
+                <field name="split_numero_comercial" string="Número" />
+                <field name="partner_id" string="Cliente" />
+                <field name="invoice_date" />
+                <field name="invoice_date_due" />
+                <field name="currency_id" column_invisible="1" />
+                <field name="amount_untaxed" string="Total" sum="Total" />
+                <field name="split_pago_cliente" sum="Total" />
+                <field name="split_recebido_moeda" sum="Total" />
+                <field name="split_saldo_gerencial" sum="Total" />
+                <field name="split_recebido_reais" optional="hide" sum="Total" />
+                <field name="split_situacao_gerencial" />
+            </list>
+        </field>
+    </record>
+
+    <record id="split_move_action_receber_br" model="ir.actions.act_window">
+        <field name="name">Invoices da SplitBR a receber</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="split_move_view_list_receber_br" />
+        <field
+            name="domain"
+        >[('split_situacao_gerencial', 'in', ('aberto', 'pago_cliente', 'parcial'))]</field>
+        <field
+            name="context"
+        >{'create': False, 'default_move_type': 'out_invoice'}</field>
+        <field name="help" type="html">
+            <p
+                class="o_view_nocontent_smiling_face"
+            >Nenhuma invoice da SplitBR em aberto.</p>
+            <p
+            >Aqui ficam as invoices da SplitBR emitidas a clientes (não às empresas do grupo) que ainda não
+               caíram inteiras em reais.</p>
+        </field>
+    </record>
+
+    <menuitem
+        id="split_menu_receber_br"
+        name="Invoices da SplitBR a receber"
+        parent="account.menu_finance_receivables"
+        action="split_move_action_receber_br"
+        sequence="24"
+    />
+</odoo>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="split_cambio_bacen_view_list" model="ir.ui.view">
+        <field name="name">split.cambio.bacen.list</field>
+        <field name="model">split.cambio.bacen</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <header>
+                    <button
+                        name="action_atualizar_agora"
+                        type="object"
+                        string="Atualizar agora"
+                        display="always"
+                    />
+                    <button
+                        name="action_buscar_historico"
+                        type="object"
+                        string="Buscar histórico desde 2020"
+                        display="always"
+                        confirm="Isso consulta o BACEN ano a ano desde 2020 e pode levar alguns minutos. Continuar?"
+                    />
+                </header>
+                <field name="data" />
+                <field name="moeda" />
+                <field name="compra" />
+                <field name="venda" />
+            </list>
+        </field>
+    </record>
+
+    <record id="split_cambio_bacen_view_search" model="ir.ui.view">
+        <field name="name">split.cambio.bacen.search</field>
+        <field name="model">split.cambio.bacen</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="data" />
+                <filter name="usd" string="USD" domain="[('moeda', '=', 'USD')]" />
+                <filter name="cad" string="CAD" domain="[('moeda', '=', 'CAD')]" />
+                <filter name="eur" string="EUR" domain="[('moeda', '=', 'EUR')]" />
+                <group>
+                    <filter
+                        name="por_moeda"
+                        string="Moeda"
+                        context="{'group_by': 'moeda'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="split_cambio_bacen_action" model="ir.actions.act_window">
+        <field name="name">Câmbio PTAX (BACEN)</field>
+        <field name="res_model">split.cambio.bacen</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

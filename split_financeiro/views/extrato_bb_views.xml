@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="split_bb_import_view_form" model="ir.ui.view">
+        <field name="name">split.bb.import.form</field>
+        <field name="model">split.bb.import</field>
+        <field name="arch" type="xml">
+            <form string="Importar extrato BB (aplicações e cartão)">
+                <group invisible="resultado">
+                    <field name="journal_id" options="{'no_create': True}" />
+                    <field name="arquivos" widget="many2many_binary" />
+                </group>
+                <p class="text-muted" invisible="resultado">
+                    Aplicações: PDF do BB Rende Fácil, do CDB/RDB ou de Fundos, no diário de
+                    investimento da conta (… - INV). Cartão: o xlsx da fatura, no diário do
+                    cartão. Aplicações, resgates, rendimentos, IR, IOF e o pagamento da fatura
+                    já entram conciliados; as compras do cartão ficam para classificar.
+                    Importar o mesmo mês de novo não duplica as linhas.
+                </p>
+                <field name="resultado" invisible="not resultado" nolabel="1" />
+                <footer>
+                    <button
+                        name="action_importar"
+                        type="object"
+                        string="Importar"
+                        class="btn-primary"
+                        invisible="resultado"
+                    />
+                    <button string="Fechar" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="split_bb_import_action" model="ir.actions.act_window">
+        <field name="name">Importar extrato BB (aplicações e cartão)</field>
+        <field name="res_model">split.bb.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="split_menu_bb_import"
+        name="Importar extrato BB (aplicações e cartão)"
+        parent="account.menu_finance_entries"
+        action="split_bb_import_action"
+        sequence="91"
+    />
+</odoo>

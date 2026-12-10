@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- E-mails com acesso ao site -->
+    <record id="split_email_site_view_list" model="ir.ui.view">
+        <field name="name">split.email.site.list</field>
+        <field name="model">split.email.site</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name" />
+                <field name="active" widget="boolean_toggle" />
+            </list>
+        </field>
+    </record>
+
+    <record id="split_email_site_view_search" model="ir.ui.view">
+        <field name="name">split.email.site.search</field>
+        <field name="model">split.email.site</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <filter
+                    name="inativos"
+                    string="Arquivados"
+                    domain="[('active', '=', False)]"
+                />
+            </search>
+        </field>
+    </record>
+
+    <record id="split_email_site_action" model="ir.actions.act_window">
+        <field name="name">E-mails com acesso ao site SplitCoin</field>
+        <field name="res_model">split.email.site</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Rastreio (equipe fixa) -->
+    <record id="split_rastreio_view_list" model="ir.ui.view">
+        <field name="name">split.rastreio.list</field>
+        <field name="model">split.rastreio</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="departamento" />
+                <field name="name" />
+                <field name="cpf" />
+                <field name="data_entrada" />
+                <field name="data_saida" />
+            </list>
+        </field>
+    </record>
+
+    <record id="split_rastreio_view_search" model="ir.ui.view">
+        <field name="name">split.rastreio.search</field>
+        <field name="model">split.rastreio</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="departamento" />
+                <field name="cpf" />
+                <filter
+                    name="atuais"
+                    string="Na equipe hoje"
+                    domain="[('data_saida', '=', False)]"
+                />
+                <group expand="0" string="Agrupar por">
+                    <filter
+                        name="por_departamento"
+                        string="Departamento"
+                        context="{'group_by': 'departamento'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="split_rastreio_action" model="ir.actions.act_window">
+        <field name="name">Rastreio - equipe fixa</field>
+        <field name="res_model">split.rastreio</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Funções de tributação -->
+    <record id="split_funcao_tributacao_view_list" model="ir.ui.view">
+        <field name="name">split.funcao.tributacao.list</field>
+        <field name="model">split.funcao.tributacao</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name" />
+                <field name="name_en" />
+                <field name="codigo" />
+                <field name="active" widget="boolean_toggle" />
+            </list>
+        </field>
+    </record>
+
+    <record id="split_funcao_tributacao_view_search" model="ir.ui.view">
+        <field name="name">split.funcao.tributacao.search</field>
+        <field name="model">split.funcao.tributacao</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="name_en" />
+                <field name="codigo" />
+                <filter
+                    name="inativas"
+                    string="Arquivadas"
+                    domain="[('active', '=', False)]"
+                />
+            </search>
+        </field>
+    </record>
+
+    <record id="split_funcao_tributacao_action" model="ir.actions.act_window">
+        <field name="name">Serviços</field>
+        <field name="res_model">split.funcao.tributacao</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="split_cambio_boc_view_list" model="ir.ui.view">
+        <field name="name">split.cambio.boc.list</field>
+        <field name="model">split.cambio.boc</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <header>
+                    <button
+                        name="action_atualizar_agora"
+                        type="object"
+                        string="Atualizar agora"
+                        display="always"
+                    />
+                    <button
+                        name="action_buscar_historico"
+                        type="object"
+                        string="Buscar histórico desde 2020"
+                        display="always"
+                        confirm="Isso consulta o Bank of Canada ano a ano desde 2020. Continuar?"
+                    />
+                </header>
+                <field name="data" />
+                <field name="moeda" />
+                <field name="taxa" />
+            </list>
+        </field>
+    </record>
+
+    <record id="split_cambio_boc_view_search" model="ir.ui.view">
+        <field name="name">split.cambio.boc.search</field>
+        <field name="model">split.cambio.boc</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="data" />
+                <filter name="usd" string="USD" domain="[('moeda', '=', 'USD')]" />
+                <filter name="eur" string="EUR" domain="[('moeda', '=', 'EUR')]" />
+            </search>
+        </field>
+    </record>
+
+    <record id="split_cambio_boc_action" model="ir.actions.act_window">
+        <field name="name">Câmbio Bank of Canada</field>
+        <field name="res_model">split.cambio.boc</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

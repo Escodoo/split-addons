@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="split_bigquery_config_view_form" model="ir.ui.view">
+        <field name="name">split.bigquery.config.form</field>
+        <field name="model">split.bigquery.config</field>
+        <field name="arch" type="xml">
+            <form string="Integração BigQuery" create="0" delete="0">
+                <header>
+                    <button
+                        name="action_atualizar_agora"
+                        type="object"
+                        string="Atualizar agora"
+                        class="btn-primary"
+                    />
+                    <button
+                        name="action_testar"
+                        type="object"
+                        string="Testar conexão"
+                    />
+                    <button
+                        name="action_criar_extrato"
+                        type="object"
+                        string="Criar v_extrato_completo"
+                        help="Cria (ou atualiza) no BigQuery a view com todas as saídas e entradas: Bling antes da data de corte e Odoo depois."
+                    />
+                    <button
+                        name="action_importar_origem"
+                        type="object"
+                        string="Importar dados atuais do site"
+                        confirm="Traz para o Odoo o conteúdo das tabelas origem_* (budgets, justificativas, e-mails, rastreio e funções). Continuar?"
+                    />
+                    <button
+                        name="action_publicar"
+                        type="object"
+                        string="Publicar tudo de novo"
+                        confirm="Regrava todas as tabelas no BigQuery, mesmo as que não mudaram. Continuar?"
+                    />
+                    <button
+                        name="action_sincronizar_site"
+                        type="object"
+                        string="Sincronizar despesas agora"
+                    />
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="BigQuery">
+                            <field name="projeto" />
+                            <field name="conjunto_site" />
+                            <field name="conjunto" />
+                            <field name="local" />
+                            <field name="publicar_automatico" />
+                            <field name="pago_odoo_desde" />
+                            <field name="categorias_odoo_desde" />
+                        </group>
+                        <group string="Chave de acesso">
+                            <field name="chave_arquivo" filename="chave_nome" />
+                            <field name="chave_nome" invisible="1" />
+                            <field name="conta_servico" />
+                            <field name="ultima_publicacao" />
+                        </group>
+                    </group>
+                    <separator string="Resultado da última ação" />
+                    <field name="ultimo_resultado" nolabel="1" />
+                    <group string="Despesas do site (Supabase)">
+                        <group>
+                            <field
+                                name="supabase_url"
+                                placeholder="https://xxxx.supabase.co"
+                            />
+                            <field name="supabase_chave" password="True" />
+                            <field name="sincronizar_site" />
+                        </group>
+                        <group>
+                            <field name="site_ultima_sincronizacao" />
+                            <field name="site_ultima_varredura" />
+                            <field name="site_ultimo_envio" />
+                            <field name="site_cursor" />
+                            <button
+                                name="action_reiniciar_leitura_site"
+                                type="object"
+                                string="Ler tudo de novo"
+                                class="btn-link"
+                                colspan="2"
+                                confirm="Na próxima sincronização o Odoo relê todas as despesas do site. Continuar?"
+                            />
+                        </group>
+                    </group>
+                    <field name="site_resultado" nolabel="1" />
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="split_bigquery_config_action" model="ir.actions.act_window">
+        <field name="name">Integração com o site</field>
+        <field name="res_model">split.bigquery.config</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="split_bigquery_config_principal" />
+    </record>
+</odoo>

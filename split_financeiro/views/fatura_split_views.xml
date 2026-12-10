@@ -1,0 +1,384 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="split_paperformat_invoice" model="report.paperformat">
+        <field name="name">Split - Invoice</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">8</field>
+        <field name="margin_bottom">8</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line" eval="False" />
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="split_report_invoice" model="ir.actions.report">
+        <field name="name">Invoice - Split</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">split_financeiro.report_invoice_split</field>
+        <field name="report_file">split_financeiro.report_invoice_split</field>
+        <field name="print_report_name">object.split_nome_arquivo_invoice()</field>
+        <field name="binding_model_id" ref="account.model_account_move" />
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="split_paperformat_invoice" />
+        <!-- 37.1.5: modelo usado em Enviar, Imprimir e Pré-visualizar -->
+        <field name="is_invoice_report" eval="True" />
+    </record>
+
+    <record id="split_partner_bank_view_form" model="ir.ui.view">
+        <field name="name">res.partner.bank.form.split</field>
+        <field name="model">res.partner.bank</field>
+        <field name="inherit_id" ref="base.view_partner_bank_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='acc_number']" position="after">
+                <separator string="Instruções de pagamento na fatura" />
+                <field name="split_padrao_invoice" />
+                <field name="split_beneficiario" />
+                <field name="split_banco_nome" />
+                <field name="split_banco_endereco" />
+                <field name="split_tipo_conta" />
+                <field name="split_routing" />
+                <field name="split_swift" />
+                <field name="split_iban" />
+                <field name="split_instituicao" />
+                <field name="split_transito" />
+                <field name="split_sort_code" />
+                <field name="split_obs" />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="split_res_company_view_form_fatura" model="ir.ui.view">
+        <field name="name">res.company.form.split.fatura</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='currency_id']" position="after">
+                <field name="split_prefixo_invoice" />
+                <field name="split_cor_clara" />
+                <field name="split_assinante" />
+                <field name="split_assinatura" widget="image" class="oe_avatar" />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="split_move_view_form_fatura" model="ir.ui.view">
+        <field name="name">account.move.form.split.fatura</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="split_financeiro.split_account_move_view_form" />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//button[@id='account_invoice_payment_btn']"
+                position="attributes"
+            >
+                <attribute
+                    name="groups"
+                >split_financeiro.group_split_botao_pagar</attribute>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <button
+                    name="%(split_financeiro.split_report_invoice)d"
+                    type="action"
+                    string="Invoice (Split)"
+                    class="btn-primary"
+                    invisible="move_type not in ('out_invoice', 'out_refund')"
+                />
+            </xpath>
+            <xpath
+                expr="//field[@name='invoice_line_ids']/list/field[@name='split_parcela']"
+                position="before"
+            >
+                <field
+                    name="split_servico"
+                    column_invisible="parent.move_type not in ('out_invoice', 'out_refund')"
+                />
+            </xpath>
+            <xpath expr="//field[@name='invoice_date_due']/.." position="after">
+                <field
+                    name="split_unidade_negocio"
+                    invisible="move_type not in ('out_invoice', 'out_refund')"
+                />
+                <field
+                    name="split_contato_nome"
+                    invisible="move_type not in ('out_invoice', 'out_refund')"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Invoice (Split): modelo próprio, com o visual do layout padrão do Odoo, em uma página.
+         O modelo padrão do Odoo não é alterado. -->
+    <template id="report_invoice_split">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t
+                    t-call="split_financeiro.report_invoice_split_documento"
+                    t-lang="'en_US'"
+                />
+            </t>
+        </t>
+    </template>
+
+    <template id="report_invoice_split_documento">
+        <t t-call="web.basic_layout">
+            <t t-set="c" t-value="o.company_id" />
+            <t t-set="company" t-value="o.company_id" />
+            <t t-set="cli" t-value="o.partner_id" />
+            <t t-set="roxo" t-value="c.primary_color or '#9b4f9f'" />
+            <t t-set="claro" t-value="c.split_cor_clara or '#f4edf6'" />
+            <t t-set="data_fmt" t-value="{'widget': 'date', 'format': 'MMMM d, y'}" />
+            <t
+                t-set="moeda_fmt"
+                t-value="{'widget': 'monetary', 'display_currency': o.currency_id}"
+            />
+            <t
+                t-set="linhas"
+                t-value="o.invoice_line_ids.filtered(lambda l: l.display_type == 'product')"
+            />
+            <style>
+                table[name="split_linhas"] thead th {
+                    background-color: <t t-out="roxo" /> !important;
+                    color: #ffffff !important;
+                    vertical-align: middle !important;
+                }
+                table[name="split_linhas"] tbody td {
+                    background-color: <t t-out="claro" /> !important;
+                    color: #000000 !important;
+                    font-size: 92% !important;
+                }
+                table[name="split_linhas"] tbody tr + tr td {
+                    border-top: 1px solid #d3b3d9 !important;
+                }
+                .split_totais td { white-space: nowrap; }
+                .split_totais td.text-end { min-width: 150px; }
+            </style>
+            <div t-attf-class="o_report_layout_bubble o_company_#{c.id}_layout">
+                <div class="page">
+                    <!-- Topo: Split (com a faixa lilás, junto do logo) e Recipient (sem fundo).
+                     Sem tabelas: o layout do Odoo põe bordas finas em toda tabela. -->
+                    <div style="display: table; width: 100%; margin-bottom: 10px;">
+                        <div
+                            style="display: table-cell; width: 58%; vertical-align: top;"
+                        >
+                            <div
+                                t-attf-style="background-color: {{claro}}; border-radius: 0 0 90px 0; padding: 12px 40px 14px 12px;"
+                            >
+                                <div style="display: table; width: 100%;">
+                                    <div
+                                        style="display: table-cell; width: 90px; vertical-align: middle;"
+                                    >
+                                        <img
+                                            t-if="c.logo"
+                                            t-att-src="image_data_uri(c.logo)"
+                                            style="max-height: 80px; max-width: 85px;"
+                                        />
+                                    </div>
+                                    <div
+                                        style="display: table-cell; vertical-align: middle; padding-left: 12px;"
+                                    >
+                                        <strong
+                                            t-attf-style="color: {{roxo}};"
+                                        >Issuer</strong>
+                                        <div t-out="(c.name or '').upper()" />
+                                        <div>
+                                            <t t-out="c.street" />
+                                            <t t-if="c.street2">
+                                                <t t-out="c.street2" />
+                                            </t>
+                                        </div>
+                                        <div><t t-out="c.city" /> <t
+                                            t-out="c.state_id.code"
+                                        /> <t t-out="c.zip" />, <t
+                                            t-out="o._split_pais_ingles(c.country_id)"
+                                        /></div>
+                                        <div t-if="c.vat"><t
+                                            t-out="o._split_rotulo_fiscal()"
+                                        />: <t t-out="c.vat" /></div>
+                                        <div t-if="c.split_qst">QST: <t
+                                            t-out="c.split_qst"
+                                        /></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            style="display: table-cell; vertical-align: top; padding: 12px 0 0 16px;"
+                        >
+                            <strong t-attf-style="color: {{roxo}};">Recipient</strong>
+                            <div t-out="cli.split_razao_social or cli.name" />
+                            <div t-if="cli.street">
+                                <t t-out="cli.street" />
+                                <t t-if="cli.street2">
+                                    <t t-out="cli.street2" />
+                                </t>
+                            </div>
+                            <div t-if="cli.city or cli.zip">
+                                <t t-out="cli.city" />
+                                <t t-if="cli.state_id">
+                                    <t t-out="cli.state_id.code" />
+                                </t>
+                                <t t-out="cli.zip" />
+                            </div>
+                            <div
+                                t-if="cli.country_id"
+                                t-out="o._split_pais_ingles(cli.country_id)"
+                            />
+                        </div>
+                    </div>
+
+                    <!-- Número da invoice -->
+                    <h3 t-attf-style="color: {{roxo}}; margin: 0 0 10px 0;">
+                        <t t-if="o.split_rascunho()">Draft </t>
+                        <t t-if="o.move_type == 'out_refund'">Credit Note </t>
+                        <t t-else="">Invoice </t>
+                        <t t-out="o.split_numero_documento()" />
+                    </h3>
+
+                    <!-- Quatro informações -->
+                    <div id="informations" class="row mb-3">
+                        <div class="col">
+                            <strong>Invoice Date</strong>
+                            <div t-field="o.invoice_date" t-options="data_fmt" />
+                        </div>
+                        <div class="col">
+                            <strong>Due Date</strong>
+                            <div t-field="o.invoice_date_due" t-options="data_fmt" />
+                        </div>
+                        <div class="col">
+                            <strong>Business Unit</strong>
+                            <div t-out="o.split_unidade_negocio or '-'" />
+                        </div>
+                        <div class="col">
+                            <strong>Contact Name</strong>
+                            <div t-out="o.split_contato_nome or '-'" />
+                        </div>
+                    </div>
+
+                    <!-- Serviços -->
+                    <table
+                        class="table table-sm o_main_table table-borderless"
+                        name="split_linhas"
+                    >
+                        <thead>
+                            <tr>
+                                <th
+                                    class="text-start"
+                                    style="width: 25%;"
+                                >Project Name</th>
+                                <th class="text-start">Service Provided Description</th>
+                                <th
+                                    class="text-start"
+                                    style="width: 10%;"
+                                >Installment</th>
+                                <th class="text-start" style="width: 15%;">Taxes</th>
+                                <th class="text-end" style="width: 16%;">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="linhas" t-as="l">
+                                <td
+                                    t-out="' + '.join(l.split_projetos_linha()) or '-'"
+                                />
+                                <td
+                                    style="white-space: pre-line;"
+                                    t-out="l.split_servico or l.name or '-'"
+                                />
+                                <td t-out="l.split_parcela or ''" />
+                                <td
+                                    style="white-space: nowrap;"
+                                    t-out="', '.join(l.tax_ids.mapped(lambda t: t.invoice_label or t.description or t.name))"
+                                />
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <span
+                                        t-field="l.price_subtotal"
+                                        t-options="moeda_fmt"
+                                    />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Pagamento (esquerda) e totais (direita) -->
+                    <div style="clear: both; height: 1px;" />
+                    <div
+                        class="row mt-2"
+                        style="clear: both; page-break-inside: avoid;"
+                    >
+                        <div class="col-7" style="padding-right: 6px;">
+                            <div
+                                t-if="o.payment_reference or o.split_numero_documento()"
+                            >Payment Communication:
+                            <b
+                                t-out="o.payment_reference or o.split_numero_documento()"
+                            /></div>
+                            <t t-if="o.partner_bank_id">
+                                <div class="mt-1">
+                                    <strong
+                                    >Payment by wire transfer should be sent to:</strong>
+                                </div>
+                                <table
+                                    class="table table-sm table-borderless mb-0"
+                                    style="width: auto;"
+                                >
+                                    <tr
+                                        t-foreach="o.partner_bank_id._split_linhas_fatura_agrupadas()"
+                                        t-as="linha_banco"
+                                    >
+                                        <t t-foreach="linha_banco" t-as="par">
+                                            <td style="white-space: nowrap;">
+                                                <strong t-out="par[0]" />
+                                            </td>
+                                            <td
+                                                style="white-space: nowrap;"
+                                                t-att-colspan="3 if len(linha_banco) == 1 else None"
+                                                t-out="par[1]"
+                                            />
+                                        </t>
+                                    </tr>
+                                </table>
+                                <div
+                                    t-if="o.partner_bank_id.split_obs"
+                                    style="white-space: pre-line;"
+                                    t-out="o.partner_bank_id.split_obs"
+                                />
+                            </t>
+                        </div>
+                        <div class="col-5">
+                            <div id="total">
+                                <table
+                                    class="o_total_table table table-sm table-borderless avoid-page-break-inside split_totais"
+                                    style="width: auto; margin-left: auto;"
+                                >
+                                    <t t-call="account.document_tax_totals">
+                                        <t t-set="tax_totals" t-value="o.tax_totals" />
+                                        <t t-set="currency" t-value="o.currency_id" />
+                                    </t>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Assinatura, compacta -->
+                    <div
+                        t-if="c.split_assinatura or c.split_assinante"
+                        class="text-center mt-3"
+                        style="page-break-inside: avoid;"
+                    >
+                        <img
+                            t-if="c.split_assinatura"
+                            t-att-src="image_data_uri(c.split_assinatura)"
+                            style="height: 120px; width: auto; max-width: 60%;"
+                        />
+                        <div
+                            style="border-top: 1px solid #333; width: 45%; margin: 0 auto;"
+                            t-out="c.split_assinante"
+                        />
+                        <div t-out="(c.name or '').upper()" />
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

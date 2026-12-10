@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="split_gerar_mes_view_form" model="ir.ui.view">
+        <field name="name">split.gerar.mes.form</field>
+        <field name="model">split.gerar.mes</field>
+        <field name="arch" type="xml">
+            <form string="Gerar contas a pagar do mês">
+                <group>
+                    <field name="mes" />
+                    <field name="journal_id" options="{'no_create': True}" />
+                    <field name="account_id" options="{'no_create': True}" />
+                </group>
+                <field name="resumo" nolabel="1" invisible="not mes" />
+                <p class="text-muted">
+                    Gera as contas a pagar (em rascunho) de todas as despesas do mês escolhido que
+                    ainda não têm conta. Um mês por vez. Linhas incompletas no site ficam de fora.
+                    A conta bancária e a categoria só preenchem quem estiver sem.
+                </p>
+                <footer>
+                    <button
+                        name="action_gerar"
+                        type="object"
+                        string="Gerar"
+                        class="btn-primary"
+                    />
+                    <button string="Cancelar" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="split_gerar_mes_action" model="ir.actions.act_window">
+        <field name="name">Gerar contas a pagar do mês</field>
+        <field name="res_model">split.gerar.mes</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="split_despesa_site_view_list" model="ir.ui.view">
+        <field name="name">split.despesa.site.list</field>
+        <field name="model">split.despesa.site</field>
+        <field name="arch" type="xml">
+            <list
+                multi_edit="1"
+                create="0"
+                decoration-muted="situacao == 'pago'"
+                decoration-danger="removida_no_site or alterada_apos_conta"
+                decoration-warning="pendente and situacao == 'sem_conta'"
+            >
+                <header>
+                    <button
+                        name="%(split_financeiro.split_gerar_mes_action)d"
+                        type="action"
+                        string="Gerar contas do mês"
+                        class="btn-primary"
+                        display="always"
+                    />
+                    <button
+                        name="action_gerar_contas"
+                        type="object"
+                        string="Gerar selecionadas"
+                    />
+                    <button
+                        name="action_aplicar_site"
+                        type="object"
+                        string="Aplicar mudança do site (contas confirmadas)"
+                    />
+                    <button
+                        name="action_atualizar_rascunhos"
+                        type="object"
+                        string="Atualizar rascunhos com o site"
+                    />
+                    <button
+                        name="action_atualizar_agora"
+                        type="object"
+                        string="Atualizar agora"
+                        display="always"
+                        groups="account.group_account_invoice"
+                    />
+                </header>
+                <field name="data_mes" optional="hide" />
+                <field name="mes" />
+                <field name="budget" />
+                <field name="nome_site" />
+                <field name="partner_id" optional="hide" />
+                <field name="servico" optional="show" />
+                <field name="contrato" optional="hide" />
+                <field name="justificativa_id" readonly="1" />
+                <field name="valor_site" sum="Total" />
+                <field name="data_vencimento" optional="show" />
+                <field
+                    name="journal_id"
+                    readonly="move_id and move_state != 'cancel'"
+                />
+                <field name="company_id" optional="show" />
+                <field
+                    name="account_id"
+                    readonly="move_id and move_state != 'cancel'"
+                />
+                <field
+                    name="cambio_data"
+                    optional="show"
+                    readonly="move_id and move_state not in ('draft', 'cancel')"
+                />
+                <field
+                    name="cambio_fixo"
+                    optional="show"
+                    readonly="move_id and move_state not in ('draft', 'cancel')"
+                />
+                <field name="valor_previsto" optional="show" />
+                <field name="moeda_empresa" column_invisible="1" />
+                <field name="move_id" optional="show" />
+                <field name="valor_conta" optional="show" />
+                <field name="cambio_usado" optional="show" />
+                <field name="moeda_conta" column_invisible="1" />
+                <field name="move_state" column_invisible="1" />
+                <field
+                    name="situacao"
+                    widget="badge"
+                    decoration-info="situacao == 'rascunho'"
+                    decoration-warning="situacao == 'aberto'"
+                    decoration-success="situacao in ('parcial', 'pago')"
+                />
+                <field name="alterada_apos_conta" optional="show" />
+                <field name="removida_no_site" optional="show" />
+                <field name="pendente" optional="show" />
+                <field name="vinculado_odoo" optional="show" />
+                <field name="congelada" optional="hide" />
+            </list>
+        </field>
+    </record>
+
+    <record id="split_despesa_site_view_form" model="ir.ui.view">
+        <field name="name">split.despesa.site.form</field>
+        <field name="model">split.despesa.site</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button
+                        name="action_gerar_contas"
+                        type="object"
+                        string="Gerar conta a pagar"
+                        class="btn-primary"
+                        invisible="move_id and move_state != 'cancel'"
+                    />
+                    <button
+                        name="action_atualizar_rascunhos"
+                        type="object"
+                        string="Atualizar rascunho com o site"
+                        invisible="move_state != 'draft'"
+                    />
+                    <field name="situacao" widget="statusbar" />
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="descricao" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="No site">
+                            <field name="budget" />
+                            <field name="budget_id" />
+                            <field name="mes" />
+                            <field name="nome_site" />
+                            <field name="partner_id" />
+                            <field name="servico" />
+                            <field name="servico_ids" widget="many2many_tags" />
+                            <field name="contrato" />
+                            <field name="justificativa_id" readonly="1" />
+                            <field name="valor_site" />
+                            <field name="data_vencimento" />
+                            <field name="data_site" />
+                        </group>
+                        <group string="Decisão do financeiro">
+                            <field
+                                name="journal_id"
+                                readonly="move_id and move_state != 'cancel'"
+                            />
+                            <field name="company_id" />
+                            <field
+                                name="account_id"
+                                readonly="move_id and move_state != 'cancel'"
+                            />
+                            <field
+                                name="cambio_data"
+                                readonly="move_id and move_state not in ('draft', 'cancel')"
+                            />
+                            <field
+                                name="cambio_fixo"
+                                readonly="move_id and move_state not in ('draft', 'cancel')"
+                            />
+                            <field name="valor_previsto" />
+                            <field name="moeda_empresa" invisible="1" />
+                            <field name="move_id" />
+                            <field name="valor_conta" />
+                            <field name="cambio_usado" />
+                            <field name="moeda_conta" invisible="1" />
+                            <field name="move_state" invisible="1" />
+                            <field name="alterada_apos_conta" />
+                            <field name="removida_no_site" />
+                        </group>
+                    </group>
+                    <group string="Técnico" groups="base.group_no_one">
+                        <field name="id_despesa" />
+                        <field name="id_linha" />
+                    </group>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <record id="split_despesa_site_view_search" model="ir.ui.view">
+        <field name="name">split.despesa.site.search</field>
+        <field name="model">split.despesa.site</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="nome_site" />
+                <field name="budget" />
+                <field name="mes" />
+                <field name="partner_id" />
+                <field name="justificativa_id" readonly="1" />
+                <field name="servico" />
+                <filter
+                    name="sem_conta"
+                    string="Sem conta a pagar"
+                    domain="[('situacao', '=', 'sem_conta')]"
+                />
+                <filter
+                    name="rascunho"
+                    string="Rascunho"
+                    domain="[('situacao', '=', 'rascunho')]"
+                />
+                <filter
+                    name="aberto"
+                    string="Em aberto"
+                    domain="[('situacao', '=', 'aberto')]"
+                />
+                <filter
+                    name="baixado"
+                    string="Baixado"
+                    domain="[('situacao', 'in', ('parcial', 'pago'))]"
+                />
+                <separator />
+                <filter
+                    name="falta_decidir"
+                    string="Falta conta ou categoria"
+                    domain="['|', ('journal_id', '=', False), ('account_id', '=', False)]"
+                />
+                <filter
+                    name="pendente"
+                    string="Incompletas no site"
+                    domain="[('pendente', '=', True)]"
+                />
+                <filter
+                    name="vinculado_odoo"
+                    string="Vinculadas a pagamento do Odoo"
+                    domain="[('vinculado_odoo', '=', True)]"
+                />
+                <filter
+                    name="atencao"
+                    string="Precisa de atenção"
+                    domain="['|', ('alterada_apos_conta', '=', True), ('removida_no_site', '=', True)]"
+                />
+                <group expand="0" string="Agrupar por">
+                    <filter
+                        name="por_mes"
+                        string="Mês"
+                        context="{'group_by': 'data_mes:month'}"
+                    />
+                    <filter
+                        name="por_budget"
+                        string="Budget"
+                        context="{'group_by': 'budget'}"
+                    />
+                    <filter
+                        name="por_empresa"
+                        string="Empresa"
+                        context="{'group_by': 'company_id'}"
+                    />
+                    <filter
+                        name="por_conta"
+                        string="Conta bancária"
+                        context="{'group_by': 'journal_id'}"
+                    />
+                    <filter
+                        name="por_situacao"
+                        string="Situação"
+                        context="{'group_by': 'situacao'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="split_despesa_site_action" model="ir.actions.act_window">
+        <field name="name">Despesas do site</field>
+        <field name="res_model">split.despesa.site</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_sem_conta': 1}</field>
+        <field name="help" type="html">
+            <p
+                class="o_view_nocontent_smiling_face"
+            >Nenhuma despesa do site por aqui.</p>
+            <p>Ligue "Sincronizar despesas do site" em Configuração → Site SplitCoin →
+               Integração com o site.</p>
+        </field>
+    </record>
+
+    <!-- Contas a pagar: origem (Odoo ou site) -->
+    <record id="split_move_view_form_origem" model="ir.ui.view">
+        <field name="name">account.move.form.split.origem</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page
+                    string="Site SplitCoin"
+                    name="split_site"
+                    invisible="move_type not in ('in_invoice', 'in_refund')"
+                >
+                    <group>
+                        <field name="split_origem" />
+                        <field name="split_conta_prevista_id" />
+                    </group>
+                    <field name="split_despesa_site_ids">
+                        <list>
+                            <field name="mes" />
+                            <field name="budget" />
+                            <field name="nome_site" />
+                            <field name="valor_site" />
+                            <field name="alterada_apos_conta" />
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="split_move_view_list_origem" model="ir.ui.view">
+        <field name="name">account.move.list.split.origem</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_invoice_tree" />
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="split_origem" optional="show" />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="split_move_view_search_origem" model="ir.ui.view">
+        <field name="name">account.move.search.split.origem</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_invoice_filter" />
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator />
+                <filter
+                    name="split_do_site"
+                    string="Origem: Site SplitCoin"
+                    domain="[('split_origem', '=', 'site')]"
+                />
+                <filter
+                    name="split_do_odoo"
+                    string="Origem: Odoo"
+                    domain="[('split_origem', '!=', 'site')]"
+                />
+                <filter
+                    name="split_por_origem"
+                    string="Origem"
+                    context="{'group_by': 'split_origem'}"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>

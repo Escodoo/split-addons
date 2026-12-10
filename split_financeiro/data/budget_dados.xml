@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Roda a cada instalação/atualização. Só cria o que falta e só preenche o que
+         está vazio: pode rodar quantas vezes for. -->
+    <function model="account.analytic.account" name="_split_semear_opcoes" />
+    <function model="account.analytic.account" name="_split_migrar_budgets" />
+    <function model="account.analytic.account" name="_split_criar_empresas_br" />
+    <!-- Plano de contas e diários das empresas: feito logo depois que o Odoo
+         termina de carregar (ver models/fase3_empresas.py). -->
+    <function model="res.company" name="_split_pedir_preparacao" />
+    <!-- Plano unificado da SplitUS e da SplitCA (models/fase3_planos.py) -->
+    <function model="res.company" name="_split_pedir_unificacao" />
+    <function model="account.move" name="_split_envios_budget_ignorar" />
+    <function model="split.cambio.bacen" name="_split_taxas_br_inicial" />
+    <function model="split.budget.parcela" name="_split_recalcular_pelo_odoo" />
+    <!-- 18.0.37.1.3: diários "Faturas de clientes" padrão das SplitBR (sem uso) -->
+    <function model="account.journal" name="_split_arquivar_fat_br" />
+    <!-- 18.0.37.2.0: recebimentos antigos pagavam a invoice inteira -->
+    <function model="split.recebimento.br" name="_split_migrar_pagos" />
+</odoo>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="split_brasil_setup_view_form" model="ir.ui.view">
+        <field name="name">split.brasil.setup.form</field>
+        <field name="model">split.brasil.setup</field>
+        <field name="arch" type="xml">
+            <form string="Configurar Split BR">
+                <group invisible="resultado">
+                    <field name="company_id" options="{'no_create': True}" />
+                </group>
+                <p class="text-muted" invisible="resultado">
+                    Cria o plano de contas gerencial da Split, os diários de todas as contas da Studio
+                    (encerradas ficam arquivadas), deixa obsoletas as contas genéricas sem uso e cria os
+                    budgets que ainda faltam. Pode rodar de novo sem duplicar nada.
+                </p>
+                <field name="resultado" invisible="not resultado" nolabel="1" />
+                <footer>
+                    <button
+                        name="action_configurar"
+                        type="object"
+                        string="Configurar"
+                        class="btn-primary"
+                        invisible="resultado"
+                    />
+                    <button string="Fechar" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="split_brasil_setup_action" model="ir.actions.act_window">
+        <field name="name">Configurar Split BR</field>
+        <field name="res_model">split.brasil.setup</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <menuitem
+        id="split_menu_brasil_setup"
+        name="Configurar Split BR"
+        parent="split_menu_raiz"
+        action="split_brasil_setup_action"
+        sequence="79"
+        groups="base.group_system"
+    />
+</odoo>

@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- PDF do extrato em reais -->
+    <record id="split_report_extrato_reais" model="ir.actions.report">
+        <field name="name">Extrato em reais</field>
+        <field name="model">split.extrato.reais</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">split_financeiro.report_extrato_reais</field>
+        <field name="report_file">split_financeiro.report_extrato_reais</field>
+        <field name="print_report_name">object.split_nome_arquivo()</field>
+        <field name="paperformat_id" ref="base.paperformat_euro" />
+    </record>
+
+    <template id="report_extrato_reais">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="company" t-value="o.company_id" />
+                    <div class="page" style="font-size: 11px;">
+                        <h4>Extrato em reais — <t t-out="o.journal_id.name" /> (<t
+                            t-out="o.moeda"
+                        />)</h4>
+                        <p>
+                            <t t-out="o.company_id.name" /> ·
+                            de <t t-out="o.data_ini.strftime('%d/%m/%Y')" /> a <t
+                            t-out="o.data_fim.strftime('%d/%m/%Y')"
+                        /> ·
+                            PTAX de venda do BACEN (dia sem PTAX: a do último dia útil anterior) · gerencial
+                        </p>
+                        <table
+                            class="table table-sm table-borderless"
+                            style="width: 100%;"
+                        >
+                            <thead>
+                                <tr style="border-bottom: 1px solid #999;">
+                                    <th>Data</th>
+                                    <th>Descrição</th>
+                                    <th class="text-end">Valor (<t
+                                        t-out="o.moeda"
+                                    />)</th>
+                                    <th class="text-end">PTAX</th>
+                                    <th class="text-end">Valor (R$)</th>
+                                    <th class="text-end">Saldo (<t
+                                        t-out="o.moeda"
+                                    />)</th>
+                                    <th class="text-end">Saldo (R$)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    t-foreach="o.linha_ids"
+                                    t-as="l"
+                                    t-att-style="'font-weight: bold; background: #f1f1f1;' if l.tipo != 'movimento' else ''"
+                                >
+                                    <td>
+                                        <t t-out="l.data.strftime('%d/%m/%Y')" />
+                                    </td>
+                                    <td>
+                                        <t t-out="l.descricao" />
+                                        <span
+                                            t-if="l.parceiro"
+                                            style="color: #666;"
+                                        > · <t t-out="l.parceiro" /></span>
+                                    </td>
+                                    <td class="text-end">
+                                        <t
+                                            t-if="l.tipo == 'movimento'"
+                                            t-out="'{:,.2f}'.format(l.valor_moeda).replace(',', 'X').replace('.', ',').replace('X', '.')"
+                                        />
+                                    </td>
+                                    <td class="text-end">
+                                        <t
+                                            t-out="'{:.4f}'.format(l.ptax).replace('.', ',')"
+                                        />
+                                    </td>
+                                    <td class="text-end">
+                                        <t
+                                            t-if="l.tipo != 'saldo_inicial'"
+                                            t-out="'{:,.2f}'.format(l.valor_reais).replace(',', 'X').replace('.', ',').replace('X', '.')"
+                                        />
+                                    </td>
+                                    <td class="text-end">
+                                        <t
+                                            t-out="'{:,.2f}'.format(l.saldo_moeda).replace(',', 'X').replace('.', ',').replace('X', '.')"
+                                        />
+                                    </td>
+                                    <td class="text-end">
+                                        <t
+                                            t-out="'{:,.2f}'.format(l.saldo_reais).replace(',', 'X').replace('.', ',').replace('X', '.')"
+                                        />
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p>
+                            Diferença cambial no período: <b>R$ <t
+                            t-out="'{:,.2f}'.format(o.total_diferenca).replace(',', 'X').replace('.', ',').replace('X', '.')"
+                        /></b>
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Tela -->
+    <record id="split_extrato_reais_view_form" model="ir.ui.view">
+        <field name="name">split.extrato.reais.form</field>
+        <field name="model">split.extrato.reais</field>
+        <field name="arch" type="xml">
+            <form string="Extrato em reais">
+                <header>
+                    <button
+                        name="action_gerar"
+                        type="object"
+                        string="Gerar"
+                        class="btn-primary"
+                    />
+                    <button
+                        name="action_pdf"
+                        type="object"
+                        string="PDF"
+                        invisible="not linha_ids"
+                    />
+                </header>
+                <sheet>
+                    <p class="text-muted">
+                        Gerencial: cada linha do banco convertida pela PTAX de venda do BACEN do dia
+                        (fim de semana e feriado: a do último dia útil anterior). No fim de cada mês,
+                        a linha "Diferença cambial" acerta o saldo em reais pela PTAX desse dia.
+                        Começa em 01/01/2027.
+                    </p>
+                    <group>
+                        <group>
+                            <field
+                                name="journal_id"
+                                options="{'no_create': True, 'no_open': True}"
+                            />
+                            <field name="moeda" />
+                        </group>
+                        <group>
+                            <field name="data_ini" />
+                            <field name="data_fim" />
+                        </group>
+                    </group>
+                    <group invisible="not linha_ids">
+                        <group>
+                            <field name="saldo_moeda" />
+                            <field name="saldo_reais" />
+                        </group>
+                        <group>
+                            <field name="total_diferenca" />
+                        </group>
+                    </group>
+                    <field name="linha_ids" nolabel="1">
+                        <list
+                            decoration-bf="tipo != 'movimento'"
+                            decoration-info="tipo == 'diferenca'"
+                        >
+                            <field name="tipo" column_invisible="1" />
+                            <field name="data" />
+                            <field name="descricao" />
+                            <field name="parceiro" optional="show" />
+                            <field name="valor_moeda" />
+                            <field name="ptax" />
+                            <field name="valor_reais" />
+                            <field name="saldo_moeda" optional="show" />
+                            <field name="saldo_reais" />
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="split_extrato_reais_action" model="ir.actions.act_window">
+        <field name="name">Extrato em reais (SplitUS/SplitCA)</field>
+        <field name="res_model">split.extrato.reais</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <menuitem
+        id="split_menu_extrato_reais"
+        name="Extrato em reais (SplitUS/SplitCA)"
+        parent="account.menu_finance_reports"
+        action="split_extrato_reais_action"
+        sequence="6"
+    />
+</odoo>

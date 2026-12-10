@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Preenche o câmbio gerencial das linhas de extrato já existentes. -->
+    <function model="account.bank.statement.line" name="_split_calcular_cambio_todos" />
+    <function model="account.bank.statement.line" name="_split_corrigir_cambio_todos" />
+</odoo>
